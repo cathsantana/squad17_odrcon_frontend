@@ -1,0 +1,108 @@
+/* AdminPage — wrapper da área administrativa */
+
+.admin-page {
+  width: 100%;
+  min-height: 100dvh;
+  background: #fff;
+  color: #222;
+  font-family: Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+.admin-page *,
+.admin-page *::before,
+.admin-page *::after {
+  box-sizing: border-box;
+}
+
+/* Cabeçalho com brand + botão sair */
+.admin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 32px;
+  border-bottom: 1px solid #ddd;
+  background: #fff;
+}
+
+.admin-brand {
+  font-size: 20px;
+  font-weight: 700;
+  color: #222;
+  letter-spacing: 0.5px;
+}
+
+.admin-brand span {
+  font-size: 13px;
+  font-weight: 400;
+  color: #666;
+  margin-left: 10px;
+}
+
+/* Barra de abas — estilo pill, igual ao filtro do Dashboard */
+.admin-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #d9d9d9;
+  border-radius: 999px;
+  padding: 6px 10px;
+  margin: 20px 32px 0;
+  width: fit-content;
+}
+
+.admin-tab {
+  padding: 8px 20px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #444;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  min-height: 36px;
+}
+
+.admin-tab:hover:not(.admin-tab--ativa) {
+  background: #c8c8c8;
+}
+
+.admin-tab--ativa {
+  background: #fff;
+  color: #222;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.admin-tab:focus-visible {
+  outline: 2px solid #333;
+  outline-offset: 2px;
+}
+
+/* Conteúdo da aba */
+.admin-conteudo {
+  padding: 0 0 32px;
+}
+
+/* Estado de carregamento / erro da sessão */
+.admin-estado {
+  padding: 48px 32px;
+  color: #555;
+  font-size: 15px;
+}
+
+.admin-estado a {
+  color: #222;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .admin-header {
+    padding: 14px 16px;
+  }
+
+  .admin-tabs {
+    margin: 16px 16px 0;
+  }
+}

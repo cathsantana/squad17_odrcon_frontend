@@ -134,7 +134,7 @@ export default function Login() {
       } else if (
         ['ADMIN', 'RESPONSAVEL', 'COLABORADOR'].includes(sessao.perfil)
       ) {
-        navigate('/dashboard', { replace: true })
+        navigate('/admin', { replace: true })
       } else {
         throw new Error('Seu perfil não possui um acesso configurado.')
       }
