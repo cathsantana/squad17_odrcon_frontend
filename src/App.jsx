@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import BarraBusca from './Components/BarraBusca/BarraBusca.jsx'
 import './App.css'
 
 function App() {
@@ -11,11 +12,13 @@ function App() {
 
       <main className="home-content">
         <h1>Início</h1>
-        <p className="home-description">
+         <p className="home-description">
           Selecione uma das opções abaixo para continuar.
         </p>
-
-        <div className="home-options">
+      <div className="home-busca">
+          <BarraBusca />
+      </div>
+      <div className="home-options">
           <section className="home-option">
             <h2>Registrar manifestação</h2>
             <p>

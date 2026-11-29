@@ -10,6 +10,8 @@ import Login from './Pages/Login/Login.jsx'
 import Cadastro from './Pages/Cadastro/Cadastro.jsx'
 import Cliente from './Pages/Cliente/Cliente.jsx'
 import RevisaoIA from './Pages/RevisaoIA/RevisaoIA.jsx'
+import MinhasReclamacoes from './Pages/MinhasReclamacoes/MinhasReclamacoes.jsx'
+import Procurar from './Pages/ProcurarReclamacao/ProcurarReclamacao.jsx'
 import Propostas from './Pages/Propostas/Propostas.jsx'
 
 const router = createBrowserRouter([
@@ -20,10 +22,10 @@ const router = createBrowserRouter([
   { path: '/dashboard', element: <Dashboard /> },
   { path: '/cliente', element: <Cliente /> },
   { path: '/revisao-ia', element: <RevisaoIA /> },
-  {
-    path: '/manifestacoes/:idManifestacao/propostas',
-    element: <Propostas />,
-  },
+  { path: '/cliente/minhas', element: <MinhasReclamacoes /> },
+  { path: '/cliente/nova', element: <ReclamacaoForm /> },
+  { path: '/procurar', element: <Procurar /> },
+  {path: '/manifestacoes/:idManifestacao/propostas',element: <Propostas />,},
 ])
 
 createRoot(document.getElementById('root')).render(
