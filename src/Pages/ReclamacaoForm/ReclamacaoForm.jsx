@@ -35,21 +35,29 @@ function ReclamacaoForm() {
         }
 
         try {
-            const response = await fetch('http://localhost:8080/api/reclamacao', {
-                method: 'POST',
-                body: formData,
-            });
+    const respostaCsrf = await fetch('/api/auth/csrf', {
+        credentials: 'include',
+        cache: 'no-store',
+    });
+    const { headerName, token } = await respostaCsrf.json();
 
-            if (response.ok) {
-                const resultado = await response.json();
-                console.log('Sucesso!', resultado);
-                alert('Reclamação e arquivo enviados com sucesso!');
-            } else {
-                alert('Erro ao enviar.');
-            }
-        } catch (error) {
-            console.error('Erro de conexão:', error);
-        }
+    const response = await fetch('/api/reclamacao', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { [headerName]: token }, // sem Content-Type, o navegador cria o boundary
+        body: formData,
+    });
+
+    if (response.ok) {
+        const resultado = await response.text();
+        console.log('Sucesso!', resultado);
+        alert('Reclamação e arquivo enviados com sucesso!');
+    } else {
+        alert('Erro ao enviar.');
+    }
+} catch (error) {
+    console.error('Erro de conexão:', error);
+}
     };
 
     return (
