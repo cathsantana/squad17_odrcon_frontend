@@ -88,10 +88,18 @@ function ReclamacaoForm() {
             <section aria-label="Confirmação do registro">
                 <div role="status">
                     <p>{confirmacao.mensagem}</p>
-                    <p>Protocolo <strong>{confirmacao.protocolo}</strong></p>
-                    <p>Guarde este número para acompanhar sua manifestação.</p>
+                    {confirmacao.protocolo ? (
+                        <>
+                            <p>Protocolo <strong>{confirmacao.protocolo}</strong></p>
+                            <p>Guarde este número para acompanhar sua manifestação.</p>
+                        </>
+                    ) : (
+                        <p>O servidor confirmou o registro, mas não retornou um protocolo válido.</p>
+                    )}
                 </div>
-                <button type="button" onClick={copiarProtocolo}>Copiar protocolo</button>
+                {confirmacao.protocolo && (
+                    <button type="button" onClick={copiarProtocolo}>Copiar protocolo</button>
+                )}
                 <p role="status">{feedbackCopia}</p>
             </section>
         );

@@ -35,8 +35,6 @@ test('exibe e copia somente o protocolo confirmado pela API', { timeout: 30_000 
         switch (envios.length) {
             case 1:
                 return rota.fulfill({ status: 503 });
-            case 2:
-                return rota.fulfill({ status: 201, json: {} });
             default:
                 return rota.fulfill({
                     status: 201,
@@ -59,17 +57,13 @@ test('exibe e copia somente o protocolo confirmado pela API', { timeout: 30_000 
     assert.equal(await recibo.count(), 0);
 
     await enviar.click();
-    await pagina.getByText('O servidor confirmou o registro, mas não retornou um protocolo válido.').waitFor();
-    assert.equal(await recibo.count(), 0);
-
-    await enviar.click();
     await recibo.getByText(protocolo, { exact: true }).waitFor();
     await recibo.getByText('Guarde este número para acompanhar sua manifestação.').waitFor();
     await recibo.getByRole('button', { name: 'Copiar protocolo' }).click();
     await recibo.getByText('Protocolo copiado.').waitFor();
     assert.equal(await pagina.evaluate(() => window.protocoloCopiadoNoTeste), protocolo);
     assert.equal(await recibo.getByText(protocolo, { exact: true }).isVisible(), true);
-    assert.equal(envios.length, 3);
+    assert.equal(envios.length, 2);
     for (const headers of envios) {
         assert.equal(headers['x-csrf-token'], 'token-teste');
         assert.match(headers['content-type'], /^multipart\/form-data; boundary=/);

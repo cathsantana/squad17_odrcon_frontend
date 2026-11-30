@@ -47,6 +47,7 @@ export async function reformularReclamacao(textoOriginal) {
 
 export async function registrarReclamacao(formData) {
   const resposta = await postComCsrf("/api/reclamacao", formData);
+  const tipo = resposta.headers.get("content-type") ?? "";
 
   if (resposta.status === 409) {
     throw new Error("Esta reclamação já foi registrada.");
@@ -55,16 +56,17 @@ export async function registrarReclamacao(formData) {
     throw new Error("Seu acesso ao registro foi recusado. Verifique sua sessão e tente novamente.");
   }
   if (resposta.status !== 201) {
-    throw new Error("Não foi possível registrar a manifestação. Tente novamente.");
+    const detalhe = tipo.startsWith("text/plain") ? (await resposta.text()).trim() : "";
+    throw new Error(detalhe || "Não foi possível registrar a manifestação. Tente novamente.");
   }
 
-  const confirmacao = await resposta.json().catch(() => null);
-  if (typeof confirmacao?.protocolo !== "string" || !/^[1-9][0-9]{8}$/.test(confirmacao.protocolo)) {
-    throw new Error("O servidor confirmou o registro, mas não retornou um protocolo válido.");
-  }
+  const dados = tipo.includes("application/json") ? await resposta.json().catch(() => null) : null;
+  const mensagem = dados?.mensagem || (tipo.startsWith("text/plain") ? (await resposta.text()).trim() : "");
 
   return {
-    mensagem: confirmacao.mensagem || "Manifestação registrada com sucesso.",
-    protocolo: confirmacao.protocolo,
+    mensagem: mensagem || "Manifestação registrada com sucesso.",
+    protocolo: typeof dados?.protocolo === "string" && /^[1-9][0-9]{8}$/.test(dados.protocolo)
+      ? dados.protocolo
+      : null,
   };
 }
