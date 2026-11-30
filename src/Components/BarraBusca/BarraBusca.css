@@ -1,0 +1,46 @@
+.barra-busca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 0 16px;
+  background: #ffffff;
+  border: 1px solid #dcdcdc;
+  border-radius: 4px;
+}
+
+.barra-busca:focus-within {
+  border-color: #777777;
+}
+
+.barra-busca .barra-busca-input {
+  flex: 1;
+  min-height: 48px;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: 1rem;
+  color: inherit;
+}
+
+.barra-busca .barra-busca-botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #555555;
+  cursor: pointer;
+}
+
+.barra-busca .barra-busca-botao:hover:not(:disabled) {
+  color: #222222;
+}
+
+.barra-busca .barra-busca-botao:disabled {
+  color: #aaaaaa;
+  cursor: default;
+}

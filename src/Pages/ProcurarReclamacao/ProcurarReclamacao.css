@@ -1,0 +1,100 @@
+.login-page.procurar-page {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 40px 24px;
+}
+
+.procurar-card {
+  width: 100%;
+  max-width: 800px;
+  padding: 40px;
+  background: #ffffff;
+  border: 1px solid #dcdcdc;
+  border-radius: 6px;
+  text-align: left;
+}
+
+.procurar-card h1 {
+  margin: 0 0 8px;
+  font-size: 1.5rem;
+}
+
+.procurar-descricao {
+  margin: 0 0 24px;
+  font-size: 0.9rem;
+  color: #777777;
+}
+
+.procurar-resultado {
+  margin-top: 24px;
+}
+
+.procurar-detalhes {
+  padding: 24px;
+  border: 1px solid #dcdcdc;
+  border-radius: 4px;
+}
+
+.procurar-detalhes dl {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0 0 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #dcdcdc;
+}
+
+.procurar-detalhes dt {
+  margin-bottom: 2px;
+  font-size: 0.7rem;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #777777;
+}
+
+.procurar-detalhes dd {
+  margin: 0;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+
+.procurar-texto h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.procurar-texto p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #444444;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.procurar-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 28px;
+}
+
+.procurar-voltar {
+  color: inherit;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 600px) {
+  .login-page.procurar-page {
+    padding: 20px 12px;
+  }
+
+  .procurar-card {
+    padding: 24px 16px;
+  }
+
+  .procurar-detalhes {
+    padding: 16px;
+  }
+}
