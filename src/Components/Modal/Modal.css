@@ -1,0 +1,55 @@
+.modal-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.modal {
+  width: 100%;
+  max-width: 600px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  padding: 32px;
+  background: #ffffff;
+  color: #222222;
+  border: 1px solid #dcdcdc;
+  border-radius: 6px;
+  text-align: left;
+}
+
+.modal-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.modal-topo h2 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+button.modal-fechar {
+  padding: 6px 10px;
+  background: #ffffff;
+  border: 1px solid #c9c9c9;
+  border-radius: 3px;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button.modal-fechar:hover {
+  background: #f2f2f2;
+}
+
+@media (max-width: 600px) {
+  .modal {
+    padding: 24px 20px;
+  }
+}
