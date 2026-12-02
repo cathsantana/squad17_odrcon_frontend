@@ -48,3 +48,18 @@
     visibility: visible;
     opacity: 1;
 }
+
+.confirmacao-envio {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 24px 16px;
+    overflow-wrap: anywhere;
+}
+
+.confirmacao-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    margin-top: 24px;
+}

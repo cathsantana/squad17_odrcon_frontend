@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import './ReclamacaoForm.css';
+import ConfirmacaoEnvio from './ConfirmacaoEnvio.jsx';
 
 const opcoesFicticias = Array.from({ length: 20 }, (_, i) => i + 1);
 
@@ -13,6 +14,8 @@ function ReclamacaoForm() {
     const [empresaSelecionada, setEmpresaSelecionada] = useState('');
     const [unidadeSelecionada, setUnidadeSelecionada] = useState('');
     const [enviando, setEnviando] = useState(false);
+    // Preenchido só em envio identificado: é quando existe comprovante.
+    const [registro, setRegistro] = useState(null);
 
     const handleSubmit = async (event) => {
         event.preventDefault();
@@ -78,13 +81,33 @@ function ReclamacaoForm() {
                 throw new Error(`Erro ao enviar (${resposta.status}).${detalhe}`);
             }
 
-            alert(mensagem || 'Reclamação enviada com sucesso!');
+            const idManifestacao = resposta.headers.get('X-Id-Manifestacao');
+
+            if (idManifestacao) {
+                setRegistro({ idManifestacao, protocolo: resposta.headers.get('X-Protocolo') });
+            } else {
+                alert(mensagem || 'Reclamação enviada com sucesso!');
+            }
         } catch (erro) {
             alert(erro.message || 'Não foi possível conectar ao servidor.');
         } finally {
             setEnviando(false);
         }
     };
+
+    const novaReclamacao = () => {
+        setRegistro(null);
+        setIsAnonimo('');
+        setReclamacao('');
+        setQuerSolucao('');
+        setSolucao('');
+        setQuerAcordo('');
+        setArquivo(null);
+    };
+
+    if (registro) {
+        return <ConfirmacaoEnvio registro={registro} onNovaReclamacao={novaReclamacao} />;
+    }
 
     return (
         <form onSubmit={handleSubmit}>

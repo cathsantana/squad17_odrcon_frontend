@@ -4,6 +4,7 @@ import '../Login/Login.css'
 import './MinhasReclamacoes.css'
 import ItemReclamacao from '../../Components/ItemReclamacao/ItemReclamacao.jsx'
 import Modal from '../../Components/Modal/Modal.jsx'
+import ComprovanteReclamacao from '../../Components/ComprovanteReclamacao/ComprovanteReclamacao.jsx'
 
 const STATUS = {
   RECEBIDO: 'Recebida',
@@ -153,6 +154,13 @@ export default function MinhasReclamacoes() {
             <h3>Descrição</h3>
             <p>{selecionada.descricaoOriginal}</p>
           </section>
+
+          {selecionada.anonimo === false && (
+            <ComprovanteReclamacao
+              key={selecionada.idManifestacao}
+              idManifestacao={selecionada.idManifestacao}
+            />
+          )}
 
           <section className="minhas-propostas">
             <h3>Propostas de Solução</h3>
