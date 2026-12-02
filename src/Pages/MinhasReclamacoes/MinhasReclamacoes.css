@@ -78,3 +78,71 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.minhas-propostas {
+  margin-top: 24px;
+}
+
+.minhas-propostas h3 {
+  margin: 0 0 12px;
+  font-size: 1rem;
+}
+
+.minhas-propostas-vazia {
+  font-size: 0.9rem;
+  color: #666;
+  margin: 0;
+}
+
+.minhas-propostas-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.minhas-proposta-item {
+  border: 1px solid #e0e0e0;
+  padding: 12px;
+  border-radius: 4px;
+  background: #fafafa;
+}
+
+.minhas-proposta-texto {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+}
+
+.minhas-proposta-info {
+  margin: 0 0 8px;
+  font-size: 0.8rem;
+  color: #555;
+}
+
+.minhas-proposta-acoes {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-aceitar,
+.btn-recusar {
+  padding: 6px 14px;
+  border: 1px solid #dcdcdc;
+  border-radius: 4px;
+  cursor: pointer;
+  background: #ffffff;
+  color: #333333;
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.btn-aceitar:hover {
+  background: #f0f0f0;
+  border-color: #bcbcbc;
+}
+
+.btn-recusar:hover {
+  background: #f0f0f0;
+  border-color: #bcbcbc;
+}
