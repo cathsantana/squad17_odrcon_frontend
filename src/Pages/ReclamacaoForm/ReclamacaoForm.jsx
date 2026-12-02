@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import '../Login/Login.css';
 import './ReclamacaoForm.css';
 import ConfirmacaoEnvio from './ConfirmacaoEnvio.jsx';
 
@@ -110,144 +112,161 @@ function ReclamacaoForm() {
     }
 
     return (
-        <form onSubmit={handleSubmit}>
-            <span>Anônimo?</span><br />
-            <label>
-                <input
-                    type="radio"
-                    name="is_anonimo"
-                    value="true"
-                    checked={isAnonimo === 'true'}
-                    onChange={(event) => setIsAnonimo(event.target.value)}
-                    required
-                /> Sim
-            </label>
-            <label>
-                <input
-                    type="radio"
-                    name="is_anonimo"
-                    value="false"
-                    checked={isAnonimo === 'false'}
-                    onChange={(event) => setIsAnonimo(event.target.value)}
-                    required
-                /> Não
-            </label>
-            <br />
+        <main className="login-page">
+            <section className="login-card reclamacao-card" aria-labelledby="reclamacao-title">
+                <span className="login-brand">ODRCON</span>
+                <h1 id="reclamacao-title">Nova reclamação</h1>
+                <p className="login-description">
+                    Preencha as informações abaixo para registrar sua manifestação.
+                </p>
 
-            {isAnonimo === 'true' && (
-                <>
-                    <label htmlFor="reclamacao-empresa">Empresa</label><br />
-                    <select
-                        id="reclamacao-empresa"
-                        value={empresaSelecionada}
-                        onChange={(event) => {
-                            setEmpresaSelecionada(event.target.value);
-                            setUnidadeSelecionada('');
-                        }}
-                        required
-                    >
-                        <option value="">Selecione a empresa...</option>
-                        {opcoesFicticias.map((numero) => (
-                            <option key={numero} value={numero}>
-                                Empresa {numero}
-                            </option>
-                        ))}
-                    </select><br />
+                <form onSubmit={handleSubmit} aria-busy={enviando}>
+                    <fieldset className="reclamacao-opcoes">
+                        <legend>Anônimo?</legend>
+                        <label>
+                            <input
+                                type="radio"
+                                name="is_anonimo"
+                                value="true"
+                                checked={isAnonimo === 'true'}
+                                onChange={(event) => setIsAnonimo(event.target.value)}
+                                required
+                            /> Sim
+                        </label>
+                        <label>
+                            <input
+                                type="radio"
+                                name="is_anonimo"
+                                value="false"
+                                checked={isAnonimo === 'false'}
+                                onChange={(event) => setIsAnonimo(event.target.value)}
+                                required
+                            /> Não
+                        </label>
+                    </fieldset>
 
-                    <label htmlFor="reclamacao-unidade">Unidade (opcional)</label><br />
-                    <select
-                        id="reclamacao-unidade"
-                        value={unidadeSelecionada}
-                        onChange={(event) => setUnidadeSelecionada(event.target.value)}
-                    >
-                        <option value="">Nenhuma unidade</option>
-                        {opcoesFicticias.map((numero) => (
-                            <option key={numero} value={numero}>
-                                Unidade {numero}
-                            </option>
-                        ))}
-                    </select><br />
-                </>
-            )}
+                    {isAnonimo === 'true' && (
+                        <>
+                            <label htmlFor="reclamacao-empresa">Empresa</label>
+                            <select
+                                id="reclamacao-empresa"
+                                value={empresaSelecionada}
+                                onChange={(event) => {
+                                    setEmpresaSelecionada(event.target.value);
+                                    setUnidadeSelecionada('');
+                                }}
+                                required
+                            >
+                                <option value="">Selecione a empresa...</option>
+                                {opcoesFicticias.map((numero) => (
+                                    <option key={numero} value={numero}>
+                                        Empresa {numero}
+                                    </option>
+                                ))}
+                            </select>
 
-            <label htmlFor="reclamacao-descricao">Reclamação</label><br />
-            <textarea
-                id="reclamacao-descricao"
-                value={reclamacao}
-                onChange={(event) => setReclamacao(event.target.value)}
-                required
-            /><br />
+                            <label htmlFor="reclamacao-unidade">Unidade (opcional)</label>
+                            <select
+                                id="reclamacao-unidade"
+                                value={unidadeSelecionada}
+                                onChange={(event) => setUnidadeSelecionada(event.target.value)}
+                            >
+                                <option value="">Nenhuma unidade</option>
+                                {opcoesFicticias.map((numero) => (
+                                    <option key={numero} value={numero}>
+                                        Unidade {numero}
+                                    </option>
+                                ))}
+                            </select>
+                        </>
+                    )}
 
-            <label htmlFor="reclamacao-arquivo">Suba um arquivo</label><br />
-            <input
-                id="reclamacao-arquivo"
-                type="file"
-                onChange={(event) => setArquivo(event.target.files[0] ?? null)}
-            /><br />
-
-            <span>Deseja propor solução?</span><br />
-            <label>
-                <input
-                    type="radio"
-                    name="quer_solucao"
-                    value="true"
-                    checked={querSolucao === 'true'}
-                    onChange={(event) => setQuerSolucao(event.target.value)}
-                    required
-                /> Sim
-            </label>
-            <label>
-                <input
-                    type="radio"
-                    name="quer_solucao"
-                    value="false"
-                    checked={querSolucao === 'false'}
-                    onChange={(event) => setQuerSolucao(event.target.value)}
-                    required
-                /> Não
-            </label>
-            <br />
-
-            {querSolucao === 'true' && (
-                <>
-                    <label htmlFor="reclamacao-solucao">Solução proposta</label><br />
+                    <label htmlFor="reclamacao-descricao">Reclamação</label>
                     <textarea
-                        id="reclamacao-solucao"
-                        placeholder="Descreva a solução..."
-                        value={solucao}
-                        onChange={(event) => setSolucao(event.target.value)}
+                        id="reclamacao-descricao"
+                        value={reclamacao}
+                        onChange={(event) => setReclamacao(event.target.value)}
                         required
-                    /><br />
-                </>
-            )}
+                    />
 
-            <span>Deseja formalizar o acordo?</span><br />
-            <label>
-                <input
-                    type="radio"
-                    name="quer_acordo"
-                    value="true"
-                    checked={querAcordo === 'true'}
-                    onChange={(event) => setQuerAcordo(event.target.value)}
-                    required
-                /> Sim
-            </label>
-            <label>
-                <input
-                    type="radio"
-                    name="quer_acordo"
-                    value="false"
-                    checked={querAcordo === 'false'}
-                    onChange={(event) => setQuerAcordo(event.target.value)}
-                    required
-                /> Não
-            </label>
-            <br />
+                    <label htmlFor="reclamacao-arquivo">Suba um arquivo</label>
+                    <input
+                        id="reclamacao-arquivo"
+                        type="file"
+                        onChange={(event) => setArquivo(event.target.files[0] ?? null)}
+                    />
 
-            <button type="submit" disabled={enviando}>
-                {enviando ? 'Enviando...' : 'Enviar formulário'}
-            </button>
-        </form>
+                    <fieldset className="reclamacao-opcoes">
+                        <legend>Deseja propor solução?</legend>
+                        <label>
+                            <input
+                                type="radio"
+                                name="quer_solucao"
+                                value="true"
+                                checked={querSolucao === 'true'}
+                                onChange={(event) => setQuerSolucao(event.target.value)}
+                                required
+                            /> Sim
+                        </label>
+                        <label>
+                            <input
+                                type="radio"
+                                name="quer_solucao"
+                                value="false"
+                                checked={querSolucao === 'false'}
+                                onChange={(event) => setQuerSolucao(event.target.value)}
+                                required
+                            /> Não
+                        </label>
+                    </fieldset>
+
+                    {querSolucao === 'true' && (
+                        <>
+                            <label htmlFor="reclamacao-solucao">Solução proposta</label>
+                            <textarea
+                                id="reclamacao-solucao"
+                                placeholder="Descreva a solução..."
+                                value={solucao}
+                                onChange={(event) => setSolucao(event.target.value)}
+                                required
+                            />
+                        </>
+                    )}
+
+                    <fieldset className="reclamacao-opcoes">
+                        <legend>Deseja formalizar o acordo?</legend>
+                        <label>
+                            <input
+                                type="radio"
+                                name="quer_acordo"
+                                value="true"
+                                checked={querAcordo === 'true'}
+                                onChange={(event) => setQuerAcordo(event.target.value)}
+                                required
+                            /> Sim
+                        </label>
+                        <label>
+                            <input
+                                type="radio"
+                                name="quer_acordo"
+                                value="false"
+                                checked={querAcordo === 'false'}
+                                onChange={(event) => setQuerAcordo(event.target.value)}
+                                required
+                            /> Não
+                        </label>
+                    </fieldset>
+
+                    <button type="submit" disabled={enviando}>
+                        {enviando ? 'Enviando...' : 'Enviar formulário'}
+                    </button>
+                </form>
+
+                <p className="reclamacao-rodape">
+                    <Link to="/">Página inicial</Link>
+                </p>
+            </section>
+        </main>
     );
 }
 

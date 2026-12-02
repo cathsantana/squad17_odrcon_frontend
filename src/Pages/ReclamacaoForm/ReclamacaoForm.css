@@ -49,17 +49,80 @@
     opacity: 1;
 }
 
-.confirmacao-envio {
+/* Mesmo padrão visual das telas de login e da área do cliente. */
+.login-card.reclamacao-card {
     max-width: 600px;
-    margin: 0 auto;
-    padding: 24px 16px;
     overflow-wrap: anywhere;
 }
 
+.reclamacao-card textarea {
+    width: 100%;
+    min-height: 120px;
+    margin-bottom: 10px;
+    padding: 10px 12px;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+    background: #fff;
+    color: #222;
+    font: inherit;
+    font-size: 15px;
+    resize: vertical;
+}
+
+.reclamacao-opcoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
+    margin: 0 0 10px;
+    padding: 0;
+    border: 0;
+}
+
+.reclamacao-opcoes legend {
+    padding: 0;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.login-card.reclamacao-card .reclamacao-opcoes label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-weight: normal;
+}
+
+.login-card.reclamacao-card input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    accent-color: #222;
+}
+
+.reclamacao-card textarea:focus-visible,
+.reclamacao-card input:focus-visible,
+.reclamacao-card a:focus-visible {
+    outline: 2px solid #333;
+    outline-offset: 3px;
+}
+
+.reclamacao-rodape,
 .confirmacao-links {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 16px;
-    margin-top: 24px;
+    margin: 24px 0 0;
+    font-size: 14px;
+}
+
+.reclamacao-card a {
+    color: #222;
+    text-underline-offset: 3px;
+}
+
+.login-card.reclamacao-card .confirmacao-links button {
+    margin-top: 0;
 }
