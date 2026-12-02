@@ -273,17 +273,17 @@
   font-size: 10px;
 }
 
-.badge--proposta {
-  background: transparent;
-  color: #555;
-  border-color: #aaa;
+.badge--com-acordo {
+  background: #f5f5f5;
+  color: #333;
+  border-color: #777;
   font-size: 10px;
 }
 
-.badge--anexo {
+.badge--sem-acordo {
   background: transparent;
-  color: #666;
-  border-color: #bbb;
+  color: #777;
+  border-color: #ccc;
   font-size: 10px;
 }
 

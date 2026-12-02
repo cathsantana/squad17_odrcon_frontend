@@ -37,7 +37,12 @@ export default function GerenciarReclamacoes() {
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
   const [filtros, setFiltros] = useState(FILTROS_INICIAIS)
-  const [selecionada, setSelecionada] = useState(null)  // reclamação aberta no modal
+  const [selecionadaId, setSelecionadaId] = useState(null)  // ID da reclamação aberta no modal
+
+  const selecionada = useMemo(
+    () => reclamacoes.find((r) => r.idManifestacao === selecionadaId) ?? null,
+    [reclamacoes, selecionadaId]
+  )
 
   // ── Busca todas as reclamações da empresa via novo endpoint admin ──
   useEffect(() => {
@@ -282,7 +287,7 @@ export default function GerenciarReclamacoes() {
               id={`reclamacao-${r.idManifestacao}`}
               className="reclamacao-card"
               type="button"
-              onClick={() => setSelecionada(r)}
+              onClick={() => setSelecionadaId(r.idManifestacao)}
               aria-label={`Reclamação ${r.protocoloUnico}, status ${label}`}
             >
               <div className="card-linha-topo">
@@ -297,12 +302,9 @@ export default function GerenciarReclamacoes() {
                 {r.anonimo && (
                   <span className="badge badge--anonimo">Anônima</span>
                 )}
-                {r.temPropostaPendente && (
-                  <span className="badge badge--proposta">Proposta</span>
-                )}
-                {r.temAnexo && (
-                  <span className="badge badge--anexo">Anexo</span>
-                )}
+                <span className={`badge ${r.desejaAcordo ? 'badge--com-acordo' : 'badge--sem-acordo'}`}>
+                  {r.desejaAcordo ? 'Com acordo' : 'Sem acordo'}
+                </span>
               </div>
             </button>
           )
@@ -313,7 +315,7 @@ export default function GerenciarReclamacoes() {
       {selecionada && (
         <ModalReclamacao
           reclamacao={selecionada}
-          onFechar={() => setSelecionada(null)}
+          onFechar={() => setSelecionadaId(null)}
           onAtualizar={atualizarReclamacaoLocal}
         />
       )}

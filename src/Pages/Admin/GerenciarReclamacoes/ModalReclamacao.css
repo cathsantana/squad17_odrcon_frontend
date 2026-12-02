@@ -300,6 +300,35 @@
   outline-offset: 2px;
 }
 
+.btn-resolver-direto {
+  align-self: flex-start;
+  min-height: 40px;
+  padding: 8px 20px;
+  border: 1px solid #222;
+  border-radius: 4px;
+  background: #222;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-resolver-direto:hover:not(:disabled) {
+  background: #000;
+  border-color: #000;
+}
+
+.btn-resolver-direto:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-resolver-direto:focus-visible {
+  outline: 2px solid #333;
+  outline-offset: 2px;
+}
+
 .nova-proposta-erro {
   margin: 0;
   padding: 10px 12px;
@@ -318,6 +347,7 @@
 }
 
 .aviso-resolvida {
+  margin: 0 0 12px;
   font-size: 13px;
   color: #777;
   font-style: italic;

@@ -27,6 +27,7 @@ function badgePropostaClasse(status) {
   if (s === 'PENDENTE')          return 'proposta-status--pendente'
   if (s === 'AGUARDANDO_ACORDO') return 'proposta-status--aguardando'
   if (s === 'ACEITA')            return 'proposta-status--aceita'
+  if (s === 'CONCLUIDA')         return 'proposta-status--aceita'
   if (s === 'RECUSADA')          return 'proposta-status--recusada'
   return 'proposta-status--pendente'
 }
@@ -37,6 +38,7 @@ function badgePropostaLabel(status) {
   if (s === 'PENDENTE')          return 'Pendente'
   if (s === 'AGUARDANDO_ACORDO') return 'Aguardando acordo'
   if (s === 'ACEITA')            return 'Aceita'
+  if (s === 'CONCLUIDA')         return 'Concluída'
   if (s === 'RECUSADA')          return 'Recusada'
   return status
 }
@@ -53,17 +55,21 @@ async function obterCsrf() {
   return { headerName, token }
 }
 
-// ── Componente card de proposta ──────────────────────────────────────────────
-function PropostaCard({ proposta, onAtualizar }) {
+// ── Componente card de proposta / sugestão ───────────────────────────────────
+function PropostaCard({ proposta, somenteLeitura, bloqueado, onAtualizar }) {
   const [processando, setProcessando] = useState(false)
   const [erro, setErro] = useState('')
 
-  // Aceitar/Recusar apenas proposta DO SOLICITANTE que ainda está em aberto
+  // Aceitar/Recusar apenas no modo COM ACORDO, para proposta DO SOLICITANTE em aberto
   const estaAberta =
     proposta.statusProposta === 'PENDENTE' ||
     proposta.statusProposta === 'AGUARDANDO_ACORDO'
 
-  const podeAgir = estaAberta && proposta.origemProposta === 'SOLICITANTE'
+  const podeAgir =
+    !somenteLeitura &&
+    !bloqueado &&
+    estaAberta &&
+    proposta.origemProposta === 'SOLICITANTE'
 
   async function agir(acao) {
     if (processando) return
@@ -92,18 +98,20 @@ function PropostaCard({ proposta, onAtualizar }) {
     <div className="proposta-card" id={`proposta-${proposta.idProposta}`}>
       <div className="proposta-topo">
         <span className="proposta-autor">{proposta.autorExibicao || 'Autor não registrado'}</span>
-        <span className={`proposta-status ${badgePropostaClasse(proposta.statusProposta)}`}>
-          {badgePropostaLabel(proposta.statusProposta)}
-        </span>
+        {!somenteLeitura && (
+          <span className={`proposta-status ${badgePropostaClasse(proposta.statusProposta)}`}>
+            {badgePropostaLabel(proposta.statusProposta)}
+          </span>
+        )}
       </div>
 
       <p className="proposta-desc">{proposta.descricaoProposta}</p>
 
-      {proposta.desejaAcordo && proposta.origemProposta === 'SOLICITANTE' && (
+      {!somenteLeitura && proposta.desejaAcordo && proposta.origemProposta === 'SOLICITANTE' && (
         <p className="proposta-acordo">★ Solicitante deseja formalizar acordo</p>
       )}
 
-      {/* Aceitar/Recusar apenas propostas do SOLICITANTE em aberto */}
+      {/* Aceitar/Recusar apenas propostas do SOLICITANTE em aberto (modo COM ACORDO) */}
       {podeAgir && (
         <div className="proposta-acoes">
           <button
@@ -144,11 +152,21 @@ export default function ModalReclamacao({ reclamacao, onFechar, onAtualizar }) {
   const [erroEnvio, setErroEnvio] = useState('')
   const [envioOk, setEnvioOk] = useState(false)
 
-  // Bloquear formulário: reclamação já resolvida/aguardando assinatura OU já existe proposta aceita
+  // Modalidade: COM ACORDO (negociação) vs SEM ACORDO (tratativa direta)
+  const comAcordo =
+    Boolean(reclamacao.desejaAcordo) ||
+    propostas.some((p) => Boolean(p.desejaAcordo))
+
+  // Bloquear formulário: reclamação já resolvida/aguardando assinatura OU já existe proposta aceita no modo acordo
   const bloqueioForm =
     reclamacao.status === 'RESOLVIDA' ||
     reclamacao.status === 'AGUARDANDO_ASSINATURA' ||
-    propostas.some((p) => p.statusProposta === 'ACEITA')
+    (comAcordo && propostas.some((p) => p.statusProposta === 'ACEITA'))
+
+  const mensagemBloqueio =
+    reclamacao.status === 'AGUARDANDO_ASSINATURA'
+      ? 'Esta reclamação está aguardando assinatura formal do acordo pelo solicitante. Não é possível enviar novas propostas.'
+      : 'Esta reclamação já foi marcada como resolvida. Não é possível registrar novas alterações.'
 
   // ── Busca propostas ao abrir ──
   const buscarPropostas = useCallback(async () => {
@@ -200,11 +218,13 @@ export default function ModalReclamacao({ reclamacao, onFechar, onAtualizar }) {
     }
   }
 
-  // ── Enviar nova proposta ──
-  async function enviarProposta(e) {
+  // ── Enviar nova proposta (COM ACORDO) ou resolver diretamente (SEM ACORDO) ──
+  async function enviarAcao(e) {
     e.preventDefault()
-    if (enviando) return
-    if (!descricao.trim()) {
+    if (enviando || bloqueioForm) return
+
+    const textoLimpo = descricao.trim()
+    if (comAcordo && !textoLimpo) {
       setErroEnvio('Informe a descrição da proposta.')
       return
     }
@@ -215,36 +235,50 @@ export default function ModalReclamacao({ reclamacao, onFechar, onAtualizar }) {
 
     try {
       const { headerName, token } = await obterCsrf()
-      const resposta = await fetch(
-        `/api/solucoes/reclamacao/${reclamacao.idManifestacao}`,
-        {
-          method: 'POST',
-          credentials: 'include',
-          headers: {
-            'Content-Type': 'application/json',
-            [headerName]: token,
-          },
-          // Admin nunca define acordo — desejaAcordo sempre false
-          body: JSON.stringify({
-            descricaoProposta: descricao.trim(),
-            desejaAcordo: false,
-          }),
-        }
-      )
+      const endpoint = comAcordo
+        ? `/api/solucoes/reclamacao/${reclamacao.idManifestacao}`
+        : `/api/solucoes/reclamacao/${reclamacao.idManifestacao}/resolver`
+
+      const resposta = await fetch(endpoint, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          [headerName]: token,
+        },
+        body: JSON.stringify({
+          descricaoProposta: textoLimpo,
+          desejaAcordo: false,
+        }),
+      })
 
       if (!resposta.ok) {
         const msg = await resposta.text().catch(() => '')
-        throw new Error(msg || 'Não foi possível criar a proposta.')
+        throw new Error(
+          msg || (comAcordo ? 'Não foi possível criar a proposta.' : 'Não foi possível resolver a reclamação.')
+        )
       }
 
       setDescricao('')
       setEnvioOk(true)
-      // Atualiza lista de propostas
-      await buscarPropostas()
-      // Atualiza flag no card da lista
-      onAtualizar(reclamacao.idManifestacao, { temPropostaPendente: true })
+
+      if (comAcordo) {
+        await buscarPropostas()
+        onAtualizar(reclamacao.idManifestacao, {
+          status: 'EM_ACORDO',
+          temPropostaPendente: true,
+        })
+      } else {
+        if (textoLimpo) {
+          await buscarPropostas()
+        }
+        onAtualizar(reclamacao.idManifestacao, {
+          status: 'RESOLVIDA',
+          temPropostaPendente: false,
+        })
+      }
     } catch (err) {
-      setErroEnvio(err.message || 'Ocorreu um erro ao enviar a proposta.')
+      setErroEnvio(err.message || 'Ocorreu um erro ao processar a solicitação.')
     } finally {
       setEnviando(false)
     }
@@ -288,18 +322,24 @@ export default function ModalReclamacao({ reclamacao, onFechar, onAtualizar }) {
         <div className="detalhe-descricao">{reclamacao.descricaoOriginal}</div>
       </section>
 
-      {/* ── 2. Histórico de propostas ── */}
+      {/* ── 2. Histórico de propostas ou Ideias / Sugestões ── */}
       <section className="modal-secao">
-        <h3 className="modal-secao-titulo">Histórico de propostas</h3>
+        <h3 className="modal-secao-titulo">
+          {comAcordo ? 'Histórico de propostas' : 'Ideias / Sugestões de Solução'}
+        </h3>
 
         {carregandoPropostas && (
-          <p className="propostas-vazio" role="status">Carregando propostas...</p>
+          <p className="propostas-vazio" role="status">Carregando registros...</p>
         )}
         {!carregandoPropostas && erroPropostas && (
           <p className="propostas-vazio" role="alert">{erroPropostas}</p>
         )}
         {!carregandoPropostas && !erroPropostas && propostas.length === 0 && (
-          <p className="propostas-vazio">Nenhuma proposta registrada ainda.</p>
+          <p className="propostas-vazio">
+            {comAcordo
+              ? 'Nenhuma proposta registrada ainda.'
+              : 'Nenhuma sugestão ou solução registrada ainda.'}
+          </p>
         )}
 
         {!carregandoPropostas && !erroPropostas && propostas.length > 0 && (
@@ -308,6 +348,8 @@ export default function ModalReclamacao({ reclamacao, onFechar, onAtualizar }) {
               <PropostaCard
                 key={p.idProposta}
                 proposta={p}
+                somenteLeitura={!comAcordo}
+                bloqueado={bloqueioForm}
                 onAtualizar={atualizarProposta}
               />
             ))}
@@ -315,49 +357,63 @@ export default function ModalReclamacao({ reclamacao, onFechar, onAtualizar }) {
         )}
       </section>
 
-      {/* ── 3. Nova proposta (admin) ── */}
+      {/* ── 3. Ação da equipe (Proposta de acordo ou Resolução direta) ── */}
       <section className="modal-secao">
-        <h3 className="modal-secao-titulo">Criar nova proposta</h3>
+        <h3 className="modal-secao-titulo">
+          {comAcordo ? 'Criar nova proposta' : 'Resolução do Problema'}
+        </h3>
 
-        {bloqueioForm ? (
-          <p className="aviso-resolvida">
-            Esta reclamação já foi resolvida. Não é possível criar novas propostas.
+        {bloqueioForm && (
+          <p className="aviso-resolvida" role="status">
+            {mensagemBloqueio}
           </p>
-        ) : (
-          <form
-            id="form-nova-proposta"
-            className="nova-proposta-form"
-            onSubmit={enviarProposta}
-          >
-            <label htmlFor="nova-proposta-desc">Descrição da proposta</label>
-            <textarea
-              id="nova-proposta-desc"
-              value={descricao}
-              onChange={(e) => { setDescricao(e.target.value); setEnvioOk(false) }}
-              disabled={enviando}
-              placeholder="Descreva a proposta de solução..."
-              maxLength={5000}
-            />
-
-            {erroEnvio && (
-              <p className="nova-proposta-erro" role="alert">{erroEnvio}</p>
-            )}
-            {envioOk && (
-              <p className="nova-proposta-sucesso" role="status">
-                Proposta enviada com sucesso!
-              </p>
-            )}
-
-            <button
-              id="btn-enviar-proposta"
-              type="submit"
-              className="btn-enviar-proposta"
-              disabled={enviando || !descricao.trim()}
-            >
-              {enviando ? 'Enviando...' : 'Enviar proposta'}
-            </button>
-          </form>
         )}
+
+        <form
+          id="form-nova-proposta"
+          className="nova-proposta-form"
+          onSubmit={enviarAcao}
+        >
+          <label htmlFor="nova-proposta-desc">
+            {comAcordo
+              ? 'Descrição da proposta'
+              : 'O que foi feito para resolver (opcional)'}
+          </label>
+          <textarea
+            id="nova-proposta-desc"
+            value={descricao}
+            onChange={(e) => { setDescricao(e.target.value); setEnvioOk(false) }}
+            disabled={bloqueioForm || enviando}
+            placeholder={
+              comAcordo
+                ? 'Descreva a proposta de solução...'
+                : 'Descreva o que foi feito (ex.: Trocar a lâmpada do corredor)...'
+            }
+            maxLength={5000}
+          />
+
+          {erroEnvio && (
+            <p className="nova-proposta-erro" role="alert">{erroEnvio}</p>
+          )}
+          {envioOk && (
+            <p className="nova-proposta-sucesso" role="status">
+              {comAcordo
+                ? 'Proposta enviada com sucesso!'
+                : 'Reclamação marcada como resolvida!'}
+            </p>
+          )}
+
+          <button
+            id="btn-enviar-proposta"
+            type="submit"
+            className={comAcordo ? 'btn-enviar-proposta' : 'btn-resolver-direto'}
+            disabled={bloqueioForm || enviando || (comAcordo && !descricao.trim())}
+          >
+            {enviando
+              ? (comAcordo ? 'Enviando...' : 'Salvando...')
+              : (comAcordo ? 'Enviar proposta' : 'Marcar como Resolvida')}
+          </button>
+        </form>
       </section>
     </Modal>
   )
