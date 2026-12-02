@@ -21,6 +21,8 @@ export default function MinhasReclamacoes() {
   const [selecionada, setSelecionada] = useState(null)
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
+  const [propostas, setPropostas] = useState([])  //Aceitar/recusar proposta
+  const [carregandoPropostas, setCarregandoPropostas] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -54,6 +56,47 @@ export default function MinhasReclamacoes() {
     return () => controller.abort()
   }, [navigate])
 
+  async function carregarPropostas(idManifestacao) { //Carrega a proposta daquela reclamacao especifica
+    setCarregandoPropostas(true)
+    try {
+      const resposta = await fetch(`/api/solucoes/reclamacao/${idManifestacao}`, {
+        credentials: 'include',
+      })
+      if (resposta.ok) {
+        const dados = await resposta.json()
+        setPropostas(dados)
+      } else {
+        setPropostas([])
+      }
+    } catch (e) {
+      setPropostas([])
+    } finally {
+      setCarregandoPropostas(false)
+    }
+  }
+
+  async function responderProposta(idProposta, acao) { //Aceitar/Recusar proposta
+    try {
+      const resposta = await fetch(`/api/solucoes/${idProposta}/${acao}`, {
+        method: 'PATCH',
+        credentials: 'include',
+      })
+
+      if (!resposta.ok) {
+        const mensagemErro = await resposta.text()
+        alert(mensagemErro || `Erro ao ${acao} proposta.`)
+        return
+      }
+
+      // Recarrega as propostas para atualizar o status na tela
+      if (selecionada) {
+        carregarPropostas(selecionada.idManifestacao)
+      }
+    } catch (error) {
+      alert('Não foi possível conectar ao servidor.')
+    }
+  }
+
   return (
     <main className="login-page minhas-page">
       <section className="minhas-card" aria-labelledby="minhas-title">
@@ -68,12 +111,15 @@ export default function MinhasReclamacoes() {
         ) : (
           <div className="minhas-lista">
             {reclamacoes.map((item) => (
-              <ItemReclamacao
+             <ItemReclamacao
                 key={item.idManifestacao}
                 protocolo={item.protocoloUnico}
                 descricao={item.descricaoOriginal}
                 data={item.criadoEm}
-                onClick={() => setSelecionada(item)}
+                onClick={() => {
+                  setSelecionada(item)
+                  carregarPropostas(item.idManifestacao)
+                }}
               />
             ))}
           </div>
@@ -106,6 +152,44 @@ export default function MinhasReclamacoes() {
           <section className="minhas-descricao">
             <h3>Descrição</h3>
             <p>{selecionada.descricaoOriginal}</p>
+          </section>
+
+          <section className="minhas-propostas">
+            <h3>Propostas de Solução</h3>
+            {carregandoPropostas ? (
+              <p>Carregando propostas...</p>
+            ) : propostas.length === 0 ? (
+              <p className="minhas-propostas-vazia">Nenhuma proposta registrada para esta reclamação.</p>
+            ) : (
+              <div className="minhas-propostas-lista">
+                {propostas.map((prop) => (
+                  <div key={prop.idProposta} className="minhas-proposta-item">
+                    <p className="minhas-proposta-texto">{prop.descricaoProposta}</p>
+                    <p className="minhas-proposta-info">
+                      <strong>Autor:</strong> {prop.autorExibicao} | <strong>Status:</strong> {prop.statusProposta}
+                    </p>
+                    {prop.statusProposta === 'PENDENTE' && (
+                      <div className="minhas-proposta-acoes">
+                        <button 
+                          type="button"
+                          className="btn-aceitar"
+                          onClick={() => responderProposta(prop.idProposta, 'aceitar')}
+                        >
+                          Aceitar
+                        </button>
+                        <button 
+                          type="button"
+                          className="btn-recusar"
+                          onClick={() => responderProposta(prop.idProposta, 'recusar')}
+                        >
+                          Recusar
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
           </section>
         </Modal>
       )}
