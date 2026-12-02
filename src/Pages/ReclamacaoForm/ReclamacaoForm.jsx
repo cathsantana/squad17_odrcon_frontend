@@ -1,9 +1,12 @@
 import { useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import './ReclamacaoForm.css';
 
 const opcoesFicticias = Array.from({ length: 20 }, (_, i) => i + 1);
 
 function ReclamacaoForm() {
+    const navigate = useNavigate();
+    const location = useLocation();
     const [isAnonimo, setIsAnonimo] = useState('');
     const [reclamacao, setReclamacao] = useState('');
     const [querSolucao, setQuerSolucao] = useState('');
@@ -13,6 +16,17 @@ function ReclamacaoForm() {
     const [empresaSelecionada, setEmpresaSelecionada] = useState('');
     const [unidadeSelecionada, setUnidadeSelecionada] = useState('');
     const [enviando, setEnviando] = useState(false);
+
+    const handleVoltar = () => {
+        if (window.history.state?.idx > 0) {
+            navigate(-1);
+            return;
+        }
+        const rotaFallback = location.pathname.startsWith('/cliente')
+            ? '/cliente'
+            : '/';
+        navigate(rotaFallback);
+    };
 
     const handleSubmit = async (event) => {
         event.preventDefault();
@@ -88,6 +102,14 @@ function ReclamacaoForm() {
 
     return (
         <form onSubmit={handleSubmit}>
+            <button
+                id="btn-voltar-reclamacao"
+                type="button"
+                className="reclamacao-btn-voltar"
+                onClick={handleVoltar}
+            >
+                ← Voltar
+            </button>
             <span>Anônimo?</span><br />
             <label>
                 <input
