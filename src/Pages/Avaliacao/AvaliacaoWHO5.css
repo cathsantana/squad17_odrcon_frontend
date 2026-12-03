@@ -1,0 +1,261 @@
+.who5-pagina {
+  --cinza-cartao: #d9d9d9;
+  --cinza-borda: #8a8a8a;
+  --cinza-texto: #6b6b6b;
+  --texto: #1d1d1d;
+  --fundo: #ffffff;
+  --erro: #b3261e;
+  --foco: #1d4ed8;
+}
+
+.who5-pagina,
+.who5-pagina * {
+  box-sizing: border-box;
+}
+
+.who5-pagina {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family:
+    "Segoe UI",
+    system-ui,
+    -apple-system,
+    Roboto,
+    Arial,
+    sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.who5-pagina {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 28px 24px 64px;
+}
+
+/* Cabeçalho em formato de pílula, como o filtro da tela de dashboard */
+.who5-topo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 67px;
+  padding: 0 32px;
+  margin-bottom: 40px;
+  background: var(--cinza-cartao);
+  border-radius: 999px;
+}
+
+.who5-topo h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+
+.who5-topo__icone {
+  width: 0;
+  height: 0;
+  border-left: 11px solid transparent;
+  border-right: 11px solid transparent;
+  border-top: 20px solid #3a3a3a;
+}
+
+/* Etiqueta pequena acima de cada cartão */
+.who5-bloco {
+  margin-bottom: 40px;
+}
+
+.who5-etiqueta {
+  display: inline-block;
+  padding: 4px 12px;
+  margin-bottom: 10px;
+  background: var(--cinza-cartao);
+  border-radius: 8px;
+  font-size: 1rem;
+}
+
+.who5-cartao {
+  background: var(--cinza-cartao);
+  padding: 24px;
+  margin: 0 0 20px;
+  border: 0;
+}
+
+.who5-bloco > .who5-cartao:last-child {
+  margin-bottom: 0;
+}
+
+.who5-texto-apoio {
+  margin: 0 0 16px;
+  max-width: 70ch;
+  color: #3a3a3a;
+}
+
+/* Grades */
+.who5-grade {
+  display: grid;
+  gap: 40px;
+}
+
+.who5-grade--campos {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px 24px;
+}
+
+.who5-grade--campos .who5-campo:first-child {
+  grid-column: 1 / -1;
+}
+
+/* Campos */
+.who5-campo label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.95rem;
+}
+
+.who5-campo input {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  background: #fff;
+  border: 1px solid var(--cinza-borda);
+  border-radius: 6px;
+  font: inherit;
+  color: inherit;
+}
+
+.who5-campo[data-erro="true"] input,
+.who5-pergunta[data-erro="true"] {
+  outline: 2px solid var(--erro);
+}
+
+.who5-erro {
+  margin: 6px 0 0;
+  color: var(--erro);
+  font-size: 0.9rem;
+}
+
+/* Perguntas */
+.who5-pergunta legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 14px;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.who5-opcoes {
+  clear: both;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.who5-opcao {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+.who5-opcao input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.who5-opcao span {
+  display: block;
+  height: 100%;
+  padding: 10px 14px;
+  background: #fff;
+  border: 1px solid var(--cinza-borda);
+  border-radius: 6px;
+}
+
+.who5-opcao b {
+  margin-right: 4px;
+}
+
+.who5-opcao input:checked + span {
+  background: #3a3a3a;
+  border-color: #3a3a3a;
+  color: #fff;
+}
+
+.who5-opcao input:focus-visible + span {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
+}
+
+/* Aviso e botões */
+.who5-aviso {
+  max-width: 80ch;
+  margin: 0 0 24px;
+  color: var(--cinza-texto);
+  font-size: 0.9rem;
+}
+
+.who5-acoes {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.who5-botao {
+  height: 48px;
+  padding: 0 32px;
+  background: #3a3a3a;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.who5-botao:hover {
+  background: #1d1d1d;
+}
+
+.who5-botao:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.who5-erro--envio {
+  margin-bottom: 16px;
+}
+
+.who5-botao:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
+}
+
+/* Telas menores */
+@media (max-width: 860px) {
+  .who5-opcoes {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .who5-pagina {
+    padding: 16px 16px 48px;
+  }
+  .who5-topo {
+    padding: 0 20px;
+    margin-bottom: 28px;
+  }
+  .who5-grade--campos,
+  .who5-opcoes {
+    grid-template-columns: 1fr;
+  }
+  .who5-acoes {
+    justify-content: stretch;
+  }
+  .who5-botao {
+    width: 100%;
+  }
+}
