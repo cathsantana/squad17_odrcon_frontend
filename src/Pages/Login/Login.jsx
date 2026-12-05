@@ -129,10 +129,12 @@ export default function Login() {
 
       const sessao = await respostaSessao.json()
 
-      if (sessao.perfil === 'CLIENTE') {
+      if (sessao.perfil === 'COLABORADOR') {
+        navigate('/colaborador', { replace: true })
+      } else if (sessao.perfil === 'CLIENTE') {
         navigate('/cliente', { replace: true })
       } else if (
-        ['ADMIN', 'RESPONSAVEL', 'COLABORADOR'].includes(sessao.perfil)
+        ['ADMIN', 'RESPONSAVEL'].includes(sessao.perfil)
       ) {
         navigate('/dashboard', { replace: true })
       } else {
