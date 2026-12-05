@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { createBrowserRouter, RouterProvider } from 'react-router-dom'
+import { createBrowserRouter, RouterProvider, redirect } from 'react-router-dom'
 import './index.css'
 
 import App from './App.jsx'
@@ -13,7 +13,32 @@ import MinhasReclamacoes from './Pages/MinhasReclamacoes/MinhasReclamacoes.jsx'
 import Procurar from './Pages/ProcurarReclamacao/ProcurarReclamacao.jsx'
 import Propostas from './Pages/Propostas/Propostas.jsx'
 
+import AvaliacaoWHO5 from './Pages/Avaliacao/AvaliacaoWHO5.jsx'
+
+import Colaborador from './Pages/Colaborador/Colaborador.jsx'
+
 const router = createBrowserRouter([
+  { path: '/colaborador', element: <Colaborador /> },
+  {
+    path: '/avaliacao',
+    loader: async () => {
+      const resposta = await fetch('/api/auth/me', {
+        credentials: 'include',
+        cache: 'no-store'
+      });
+
+      if (!resposta.ok) return redirect('/login');
+
+      const usuario = await resposta.json();
+
+      if (!['ADMIN', 'RESPONSAVEL', 'COLABORADOR'].includes(usuario.perfil)) {
+        return redirect('/cliente');
+      }
+
+      return null;
+    },
+    element: <AvaliacaoWHO5 />
+  },
   { path: '/', element: <App /> },
   { path: '/login', element: <Login /> },
   { path: '/cadastro', element: <Cadastro /> },
