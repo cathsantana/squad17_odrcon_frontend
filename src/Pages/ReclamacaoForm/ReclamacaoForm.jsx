@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { registrarReclamacao } from '../../api.js';
 import './ReclamacaoForm.css';
 
 const opcoesFicticias = Array.from({ length: 20 }, (_, i) => i + 1);
@@ -16,6 +17,9 @@ function ReclamacaoForm() {
     const [empresaSelecionada, setEmpresaSelecionada] = useState('');
     const [unidadeSelecionada, setUnidadeSelecionada] = useState('');
     const [enviando, setEnviando] = useState(false);
+    const [erroRegistro, setErroRegistro] = useState('');
+    const [confirmacao, setConfirmacao] = useState(null);
+    const [feedbackCopia, setFeedbackCopia] = useState('');
 
     const handleVoltar = () => {
         if (window.history.state?.idx > 0) {
@@ -55,50 +59,50 @@ function ReclamacaoForm() {
         }
 
         setEnviando(true);
+        setErroRegistro('');
 
         try {
-            const respostaCsrf = await fetch('/api/auth/csrf', {
-                credentials: 'include',
-                cache: 'no-store',
-            });
-
-            if (!respostaCsrf.ok) {
-                throw new Error(
-                    `Não foi possível iniciar o envio (${respostaCsrf.status}).`
-                );
-            }
-
-            const { headerName, token } = await respostaCsrf.json();
-
-            if (!headerName || !token) {
-                throw new Error('O backend não retornou um token de segurança válido.');
-            }
-
-            const resposta = await fetch('/api/reclamacao', {
-                method: 'POST',
-                credentials: 'include',
-                headers: { [headerName]: token },
-                body: formData,
-            });
-
-            const mensagem = (await resposta.text()).trim();
-
-            if (!resposta.ok) {
-                const textoDoBackend = resposta.headers
-                    .get('content-type')
-                    ?.startsWith('text/plain');
-
-                const detalhe = textoDoBackend && mensagem ? ` ${mensagem}` : '';
-                throw new Error(`Erro ao enviar (${resposta.status}).${detalhe}`);
-            }
-
-            alert(mensagem || 'Reclamação enviada com sucesso!');
-        } catch (erro) {
-            alert(erro.message || 'Não foi possível conectar ao servidor.');
+            setConfirmacao(await registrarReclamacao(formData));
+        } catch (error) {
+            setErroRegistro(error instanceof TypeError
+                ? 'Não foi possível conectar ao servidor. Verifique sua conexão.'
+                : error.message);
         } finally {
             setEnviando(false);
         }
     };
+
+    const copiarProtocolo = async () => {
+        try {
+            await navigator.clipboard.writeText(confirmacao.protocolo);
+            setFeedbackCopia('Protocolo copiado.');
+        } catch {
+            setFeedbackCopia('Não foi possível copiar. Selecione o número e copie manualmente.');
+        }
+    };
+
+    if (confirmacao) {
+        return (
+            <section aria-label="Confirmação do registro">
+                <div role="status">
+                    <p>{confirmacao.mensagem}</p>
+                    {confirmacao.protocolo ? (
+                        <>
+                            <p>Protocolo <strong>{confirmacao.protocolo}</strong></p>
+                            <p>Guarde este número para acompanhar sua manifestação.</p>
+                        </>
+                    ) : (
+                        <p>O servidor confirmou o registro, mas não retornou um protocolo válido.</p>
+                    )}
+                </div>
+                {confirmacao.protocolo && (
+                    <button type="button" onClick={copiarProtocolo}>Copiar protocolo</button>
+                )}
+                <p role="status">{feedbackCopia}</p>
+                <button type="button" onClick={handleVoltar}>Voltar</button>
+            </section>
+        );
+    }
 
     return (
         <form onSubmit={handleSubmit}>
@@ -243,6 +247,7 @@ function ReclamacaoForm() {
             </label>
             <br />
 
+            {erroRegistro && <p role="alert">{erroRegistro}</p>}
             <button type="submit" disabled={enviando}>
                 {enviando ? 'Enviando...' : 'Enviar formulário'}
             </button>
