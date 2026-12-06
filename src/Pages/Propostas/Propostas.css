@@ -1,0 +1,55 @@
+.login-page.propostas-page {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 40px 24px;
+}
+
+.propostas-card {
+  width: 100%;
+  max-width: 800px;
+  padding: 40px;
+  background: #ffffff;
+  border: 1px solid #dcdcdc;
+  border-radius: 6px;
+  text-align: left;
+}
+
+.propostas-header {
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.propostas-header h1 {
+  margin: 8px 0 4px;
+  font-size: 1.5rem;
+}
+
+.propostas-subtitulo {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #666;
+}
+
+.propostas-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 28px;
+}
+
+.propostas-voltar {
+  color: inherit;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 600px) {
+  .login-page.propostas-page {
+    padding: 20px 12px;
+  }
+
+  .propostas-card {
+    padding: 24px 16px;
+  }
+}

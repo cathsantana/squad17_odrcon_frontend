@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import '../Login/Login.css'
+import '../Admin/GerenciarReclamacoes/ModalReclamacao.css'
+import './Propostas.css'
+import { infoStatusProposta } from '../../utils/manifestacaoStatus.js'
 
 export default function Propostas() {
   const { idManifestacao } = useParams()
@@ -49,29 +53,50 @@ export default function Propostas() {
   const consulta = resultado?.idManifestacao === idManifestacao ? resultado : null
 
   return (
-    <main>
-      <h1>Propostas de solução</h1>
-      <p>Manifestação #{idManifestacao}</p>
+    <main className="login-page propostas-page">
+      <section className="propostas-card" aria-labelledby="propostas-title">
+        <header className="propostas-header">
+          <span className="login-brand">ODRCON</span>
+          <h1 id="propostas-title">Propostas de solução</h1>
+          <p className="propostas-subtitulo">Manifestação #{idManifestacao}</p>
+        </header>
 
-      {!consulta ? (
-        <p role="status">Carregando propostas...</p>
-      ) : consulta.erro ? (
-        <p role="alert">{consulta.erro}</p>
-      ) : consulta.propostas.length === 0 ? (
-        <p>Nenhuma proposta registrada.</p>
-      ) : (
-        <ul>
-          {consulta.propostas.map((proposta) => (
-            <li key={proposta.idProposta}>
-              <h2>{proposta.autorExibicao || 'Autor não registrado'}</h2>
-              <p>{proposta.descricaoProposta}</p>
-              <p>Status: {proposta.statusProposta}</p>
-            </li>
-          ))}
-        </ul>
-      )}
+        {!consulta ? (
+          <p className="propostas-vazio" role="status">Carregando propostas...</p>
+        ) : consulta.erro ? (
+          <p className="login-error" role="alert">{consulta.erro}</p>
+        ) : consulta.propostas.length === 0 ? (
+          <p className="propostas-vazio">Nenhuma proposta registrada.</p>
+        ) : (
+          <div className="propostas-lista">
+            {consulta.propostas.map((proposta) => {
+              const statusInfo = infoStatusProposta(proposta.statusProposta)
+              return (
+                <article key={proposta.idProposta} className="proposta-card">
+                  <div className="proposta-topo">
+                    <span className="proposta-autor">
+                      {proposta.autorExibicao || 'Autor não registrado'}
+                    </span>
+                    <span className={`proposta-status ${statusInfo.classe}`}>
+                      {statusInfo.label}
+                    </span>
+                  </div>
+                  <p className="proposta-desc">{proposta.descricaoProposta}</p>
+                </article>
+              )
+            })}
+          </div>
+        )}
 
-      <Link to="/">Voltar ao início</Link>
+        <div className="propostas-links">
+          <Link to="/cliente/minhas" className="propostas-voltar">
+            Minhas reclamações
+          </Link>
+          <Link to="/" className="propostas-voltar">
+            Voltar ao início
+          </Link>
+        </div>
+      </section>
     </main>
   )
 }

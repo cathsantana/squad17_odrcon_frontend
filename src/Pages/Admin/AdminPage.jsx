@@ -108,7 +108,7 @@ export default function AdminPage() {
       </nav>
 
       <div className="admin-conteudo" role="main">
-        {abaAtiva === 'dashboard' && <Dashboard />}
+        {abaAtiva === 'dashboard' && <Dashboard mostrarBotaoSair={false} />}
         {abaAtiva === 'reclamacoes' && (
           <GerenciarReclamacoes idEmpresa={sessao?.idEmpresa} />
         )}

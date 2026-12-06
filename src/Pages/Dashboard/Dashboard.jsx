@@ -15,7 +15,7 @@ import "./Dashboard.css";
 
 const API = "/api";
 
-function Dashboard() {
+function Dashboard({ mostrarBotaoSair = true } = {}) {
   const [periodo, setPeriodo] = useState("todo");
   const [resumo, setResumo] = useState(null);
   const [porMes, setPorMes] = useState([]);
@@ -108,7 +108,7 @@ function Dashboard() {
   if (carregando && !resumo) {
     return (
       <div className="dashboard">
-        <BotaoSair />
+        {mostrarBotaoSair && <BotaoSair />}
         <p role="status">Carregando dashboard...</p>
       </div>
     );
@@ -120,14 +120,14 @@ function Dashboard() {
       <div className="dashboard">
         <p role="alert">{erro}</p>
         <a href="/login">Ir para o login</a>
-        <BotaoSair />
+        {mostrarBotaoSair && <BotaoSair />}
       </div>
     );
   }
 
   return (
     <div className="dashboard">
-      <BotaoSair />
+      {mostrarBotaoSair && <BotaoSair />}
 
       {/* Filtro de período */}
       <div className="filtro">

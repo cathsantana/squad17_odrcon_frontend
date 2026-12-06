@@ -1,59 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import Modal from '../../../Components/Modal/Modal.jsx'
+import ListaAnexos from '../../../Components/ListaAnexos/ListaAnexos.jsx'
+import { obterCsrf } from '../../../api.js'
+import {
+  formatarDataHora,
+  infoStatusManifestacao,
+  infoStatusProposta,
+} from '../../../utils/manifestacaoStatus.js'
 import './ModalReclamacao.css'
-
-function formatarDataHora(iso) {
-  if (!iso) return '—'
-  const d = new Date(iso)
-  return d.toLocaleString('pt-BR', {
-    day: '2-digit', month: '2-digit', year: 'numeric',
-    hour: '2-digit', minute: '2-digit',
-  })
-}
-
-function badgeDetalheClasse(status) {
-  if (!status) return 'detalhe-badge--outro'
-  const s = status.toUpperCase()
-  if (s === 'RECEBIDO')              return 'detalhe-badge--recebido'
-  if (s === 'EM_ACORDO')             return 'detalhe-badge--acordo'
-  if (s === 'AGUARDANDO_ASSINATURA') return 'detalhe-badge--assinatura'
-  if (s === 'RESOLVIDA')             return 'detalhe-badge--resolvido'
-  return 'detalhe-badge--outro'
-}
-
-function badgePropostaClasse(status) {
-  if (!status) return 'proposta-status--pendente'
-  const s = status.toUpperCase()
-  if (s === 'PENDENTE')          return 'proposta-status--pendente'
-  if (s === 'AGUARDANDO_ACORDO') return 'proposta-status--aguardando'
-  if (s === 'ACEITA')            return 'proposta-status--aceita'
-  if (s === 'CONCLUIDA')         return 'proposta-status--aceita'
-  if (s === 'RECUSADA')          return 'proposta-status--recusada'
-  return 'proposta-status--pendente'
-}
-
-function badgePropostaLabel(status) {
-  if (!status) return 'Pendente'
-  const s = status.toUpperCase()
-  if (s === 'PENDENTE')          return 'Pendente'
-  if (s === 'AGUARDANDO_ACORDO') return 'Aguardando acordo'
-  if (s === 'ACEITA')            return 'Aceita'
-  if (s === 'CONCLUIDA')         return 'Concluída'
-  if (s === 'RECUSADA')          return 'Recusada'
-  return status
-}
-
-// ── Helper CSRF ──────────────────────────────────────────────────────────────
-async function obterCsrf() {
-  const r = await fetch('/api/auth/csrf', {
-    credentials: 'include',
-    cache: 'no-store',
-  })
-  if (!r.ok) throw new Error('Não foi possível obter o token de segurança.')
-  const { headerName, token } = await r.json()
-  if (!headerName || !token) throw new Error('Token de segurança inválido.')
-  return { headerName, token }
-}
 
 // ── Componente card de proposta / sugestão ───────────────────────────────────
 function PropostaCard({ proposta, somenteLeitura, bloqueado, onAtualizar }) {
@@ -70,6 +24,8 @@ function PropostaCard({ proposta, somenteLeitura, bloqueado, onAtualizar }) {
     !bloqueado &&
     estaAberta &&
     proposta.origemProposta === 'SOLICITANTE'
+
+  const statusInfo = infoStatusProposta(proposta.statusProposta)
 
   async function agir(acao) {
     if (processando) return
@@ -99,8 +55,8 @@ function PropostaCard({ proposta, somenteLeitura, bloqueado, onAtualizar }) {
       <div className="proposta-topo">
         <span className="proposta-autor">{proposta.autorExibicao || 'Autor não registrado'}</span>
         {!somenteLeitura && (
-          <span className={`proposta-status ${badgePropostaClasse(proposta.statusProposta)}`}>
-            {badgePropostaLabel(proposta.statusProposta)}
+          <span className={`proposta-status ${statusInfo.classe}`}>
+            {statusInfo.label}
           </span>
         )}
       </div>
@@ -169,26 +125,32 @@ export default function ModalReclamacao({ reclamacao, onFechar, onAtualizar }) {
       : 'Esta reclamação já foi marcada como resolvida. Não é possível registrar novas alterações.'
 
   // ── Busca propostas ao abrir ──
-  const buscarPropostas = useCallback(async () => {
-    setCarregandoPropostas(true)
-    setErroPropostas('')
-    try {
-      const r = await fetch(
-        `/api/solucoes/reclamacao/${reclamacao.idManifestacao}`,
-        { credentials: 'include', cache: 'no-store' }
-      )
-      if (!r.ok) throw new Error('Não foi possível carregar as propostas.')
-      const dados = await r.json()
-      setPropostas(Array.isArray(dados) ? dados : [])
-    } catch (err) {
-      setErroPropostas(err.message || 'Erro ao carregar propostas.')
-    } finally {
-      setCarregandoPropostas(false)
-    }
+  const buscarPropostas = useCallback(async (signal) => {
+    const r = await fetch(
+      `/api/solucoes/reclamacao/${reclamacao.idManifestacao}`,
+      { credentials: 'include', cache: 'no-store', signal }
+    )
+    if (!r.ok) throw new Error('Não foi possível carregar as propostas.')
+    const dados = await r.json()
+    return Array.isArray(dados) ? dados : []
   }, [reclamacao.idManifestacao])
 
   useEffect(() => {
-    buscarPropostas()
+    const controller = new AbortController()
+    buscarPropostas(controller.signal)
+      .then((dados) => {
+        setPropostas(dados)
+        setErroPropostas('')
+      })
+      .catch((err) => {
+        if (!controller.signal.aborted) {
+          setErroPropostas(err.message || 'Erro ao carregar propostas.')
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setCarregandoPropostas(false)
+      })
+    return () => controller.abort()
   }, [buscarPropostas])
 
   // ── Atualiza proposta localmente após aceitar/recusar ──
@@ -202,11 +164,12 @@ export default function ModalReclamacao({ reclamacao, onFechar, onAtualizar }) {
     )
     if (novoStatus === 'ACEITA') {
       // Propaga o status correto para o card da lista:
-      // se a proposta aceita desejava acordo → AGUARDANDO_ASSINATURA, caso contrário RESOLVIDA
+      // se a manifestação ou a proposta aceita desejava acordo → AGUARDANDO_ASSINATURA, caso contrário RESOLVIDA
       const propostaAceita = propostas.find((p) => p.idProposta === idProposta)
-      const novoStatusReclamacao = propostaAceita?.desejaAcordo
-        ? 'AGUARDANDO_ASSINATURA'
-        : 'RESOLVIDA'
+      const novoStatusReclamacao =
+        comAcordo || propostaAceita?.desejaAcordo
+          ? 'AGUARDANDO_ASSINATURA'
+          : 'RESOLVIDA'
       onAtualizar(reclamacao.idManifestacao, {
         status: novoStatusReclamacao,
         temPropostaPendente: false,
@@ -248,7 +211,7 @@ export default function ModalReclamacao({ reclamacao, onFechar, onAtualizar }) {
         },
         body: JSON.stringify({
           descricaoProposta: textoLimpo,
-          desejaAcordo: false,
+          desejaAcordo: comAcordo,
         }),
       })
 
@@ -263,14 +226,16 @@ export default function ModalReclamacao({ reclamacao, onFechar, onAtualizar }) {
       setEnvioOk(true)
 
       if (comAcordo) {
-        await buscarPropostas()
+        const atualizadas = await buscarPropostas()
+        setPropostas(atualizadas)
         onAtualizar(reclamacao.idManifestacao, {
           status: 'EM_ACORDO',
           temPropostaPendente: true,
         })
       } else {
         if (textoLimpo) {
-          await buscarPropostas()
+          const atualizadas = await buscarPropostas()
+          setPropostas(atualizadas)
         }
         onAtualizar(reclamacao.idManifestacao, {
           status: 'RESOLVIDA',
@@ -303,8 +268,8 @@ export default function ModalReclamacao({ reclamacao, onFechar, onAtualizar }) {
           </div>
           <div className="detalhe-item">
             <span className="detalhe-label">Status</span>
-            <span className={`detalhe-badge ${badgeDetalheClasse(reclamacao.status)}`}>
-              {reclamacao.status || '—'}
+            <span className={`detalhe-badge ${infoStatusManifestacao(reclamacao.status).detalheClasse}`}>
+              {infoStatusManifestacao(reclamacao.status).label}
             </span>
           </div>
           <div className="detalhe-item">
@@ -322,7 +287,13 @@ export default function ModalReclamacao({ reclamacao, onFechar, onAtualizar }) {
         <div className="detalhe-descricao">{reclamacao.descricaoOriginal}</div>
       </section>
 
-      {/* ── 2. Histórico de propostas ou Ideias / Sugestões ── */}
+      {/* ── 2. Anexos ── */}
+      <section className="modal-secao">
+        <h3 className="modal-secao-titulo">Anexos</h3>
+        <ListaAnexos idManifestacao={reclamacao.idManifestacao} />
+      </section>
+
+      {/* ── 3. Histórico de propostas ou Ideias / Sugestões ── */}
       <section className="modal-secao">
         <h3 className="modal-secao-titulo">
           {comAcordo ? 'Histórico de propostas' : 'Ideias / Sugestões de Solução'}

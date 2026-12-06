@@ -47,7 +47,7 @@ export default function Cliente() {
             sessao.perfil
           )
         ) {
-          navigate('/dashboard', { replace: true })
+          navigate('/admin', { replace: true })
           return
         }
 
