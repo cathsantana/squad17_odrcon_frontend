@@ -20,9 +20,9 @@ function App() {
       </div>
       <div className="home-options">
           <section className="home-option">
-            <h2>Registrar manifestação</h2>
+            <h2>Registrar reclamação</h2>
             <p>
-              Acesse o formulário para registrar sua manifestação.
+              Acesse o formulário para registrar sua reclamação.
               Você pode escolher a opção anônima, sem precisar de conta.
             </p>
             <Link to="/reclamacao" className="home-link">
@@ -31,10 +31,10 @@ function App() {
           </section>
 
           <section className="home-option">
-            <h2>Acesso da equipe</h2>
+            <h2>Acessar conta</h2>
             <p>
-              Entre com suas credenciais para acompanhar e gerenciar
-              as manifestações.
+              Entre com sua conta de cliente ou membro da equipe para
+              acompanhar e gerenciar as manifestações.
             </p>
             <Link to="/login" className="home-link">
               Fazer login

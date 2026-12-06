@@ -1,9 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { registrarReclamacao } from '../../api.js';
 import './ReclamacaoForm.css';
-
-const opcoesFicticias = Array.from({ length: 20 }, (_, i) => i + 1);
 
 function ReclamacaoForm() {
     const navigate = useNavigate();
@@ -14,12 +12,82 @@ function ReclamacaoForm() {
     const [solucao, setSolucao] = useState('');
     const [querAcordo, setQuerAcordo] = useState('');
     const [arquivo, setArquivo] = useState(null);
+    const [empresas, setEmpresas] = useState([]);
+    const [buscandoEmpresas, setBuscandoEmpresas] = useState(true);
+    const [erroEmpresas, setErroEmpresas] = useState('');
+    const [unidades, setUnidades] = useState([]);
+    const [buscandoUnidades, setBuscandoUnidades] = useState(false);
     const [empresaSelecionada, setEmpresaSelecionada] = useState('');
     const [unidadeSelecionada, setUnidadeSelecionada] = useState('');
     const [enviando, setEnviando] = useState(false);
     const [erroRegistro, setErroRegistro] = useState('');
     const [confirmacao, setConfirmacao] = useState(null);
     const [feedbackCopia, setFeedbackCopia] = useState('');
+
+    useEffect(() => {
+        const controller = new AbortController();
+
+        async function carregarEmpresas() {
+            try {
+                const resposta = await fetch('/api/empresas/publicas', {
+                    credentials: 'include',
+                    signal: controller.signal,
+                });
+
+                if (!resposta.ok) {
+                    throw new Error('Não foi possível carregar as empresas.');
+                }
+
+                const dados = await resposta.json();
+                if (!Array.isArray(dados)) {
+                    throw new Error('A lista de empresas está em formato inválido.');
+                }
+
+                setEmpresas(dados);
+            } catch (error) {
+                if (controller.signal.aborted) return;
+                setErroEmpresas(error.message || 'Não foi possível carregar as empresas.');
+            } finally {
+                if (!controller.signal.aborted) {
+                    setBuscandoEmpresas(false);
+                }
+            }
+        }
+
+        carregarEmpresas();
+        return () => controller.abort();
+    }, []);
+
+    useEffect(() => {
+        const idEmpresa = Number(empresaSelecionada);
+        if (isAnonimo !== 'true' || !Number.isSafeInteger(idEmpresa) || idEmpresa <= 0) {
+            return;
+        }
+
+        const controller = new AbortController();
+
+        async function carregarUnidades() {
+            try {
+                const resposta = await fetch(`/api/empresas/${idEmpresa}/unidades`, {
+                    credentials: 'include',
+                    signal: controller.signal,
+                });
+                if (!resposta.ok) {
+                    setUnidades([]);
+                    return;
+                }
+                const dados = await resposta.json();
+                setUnidades(Array.isArray(dados) ? dados : []);
+            } catch {
+                if (!controller.signal.aborted) setUnidades([]);
+            } finally {
+                if (!controller.signal.aborted) setBuscandoUnidades(false);
+            }
+        }
+
+        carregarUnidades();
+        return () => controller.abort();
+    }, [isAnonimo, empresaSelecionada]);
 
     const handleVoltar = () => {
         if (window.history.state?.idx > 0) {
@@ -131,7 +199,11 @@ function ReclamacaoForm() {
                     name="is_anonimo"
                     value="false"
                     checked={isAnonimo === 'false'}
-                    onChange={(event) => setIsAnonimo(event.target.value)}
+                    onChange={(event) => {
+                        setIsAnonimo(event.target.value);
+                        setUnidades([]);
+                        setBuscandoUnidades(false);
+                    }}
                     required
                 /> Não
             </label>
@@ -144,29 +216,43 @@ function ReclamacaoForm() {
                         id="reclamacao-empresa"
                         value={empresaSelecionada}
                         onChange={(event) => {
-                            setEmpresaSelecionada(event.target.value);
+                            const valor = event.target.value;
+                            setEmpresaSelecionada(valor);
                             setUnidadeSelecionada('');
+                            setUnidades([]);
+                            setBuscandoUnidades(Boolean(valor));
                         }}
+                        disabled={buscandoEmpresas || Boolean(erroEmpresas) || empresas.length === 0}
                         required
                     >
-                        <option value="">Selecione a empresa...</option>
-                        {opcoesFicticias.map((numero) => (
-                            <option key={numero} value={numero}>
-                                Empresa {numero}
+                        <option value="">
+                            {buscandoEmpresas
+                                ? 'Carregando empresas...'
+                                : 'Selecione a empresa...'}
+                        </option>
+                        {empresas.map((item) => (
+                            <option key={item.idEmpresa} value={item.idEmpresa}>
+                                {item.nomeEmpresa}
                             </option>
                         ))}
                     </select><br />
+                    {erroEmpresas && <p role="alert">{erroEmpresas}</p>}
 
                     <label htmlFor="reclamacao-unidade">Unidade (opcional)</label><br />
                     <select
                         id="reclamacao-unidade"
                         value={unidadeSelecionada}
                         onChange={(event) => setUnidadeSelecionada(event.target.value)}
+                        disabled={!empresaSelecionada || buscandoUnidades || unidades.length === 0}
                     >
-                        <option value="">Nenhuma unidade</option>
-                        {opcoesFicticias.map((numero) => (
-                            <option key={numero} value={numero}>
-                                Unidade {numero}
+                        <option value="">
+                            {buscandoUnidades
+                                ? 'Carregando unidades...'
+                                : 'Nenhuma unidade'}
+                        </option>
+                        {unidades.map((u) => (
+                            <option key={u.idUnidade} value={u.idUnidade}>
+                                {u.nomeUnidade}
                             </option>
                         ))}
                     </select><br />

@@ -27,6 +27,12 @@ test('exibe e copia somente o protocolo confirmado pela API', { timeout: 30_000 
             },
         });
     });
+    await pagina.route('**/api/empresas/publicas', rota => rota.fulfill({
+        json: [{ idEmpresa: 3, nomeEmpresa: 'Empresa Teste' }],
+    }));
+    await pagina.route('**/api/empresas/3/unidades', rota => rota.fulfill({
+        json: [{ idUnidade: 1, nomeUnidade: 'Unidade Central' }],
+    }));
     await pagina.route('**/api/auth/csrf', rota => rota.fulfill({
         json: { headerName: 'X-CSRF-TOKEN', token: 'token-teste' },
     }));

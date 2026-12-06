@@ -1,4 +1,4 @@
-async function postComCsrf(url, dados) {
+export async function obterCsrf() {
   const respostaCsrf = await fetch("/api/auth/csrf", {
     credentials: "include",
     cache: "no-store",
@@ -12,6 +12,12 @@ async function postComCsrf(url, dados) {
   if (!headerName || !token) {
     throw new Error("O servidor retornou um token de segurança inválido.");
   }
+
+  return { headerName, token };
+}
+
+async function postComCsrf(url, dados) {
+  const { headerName, token } = await obterCsrf();
 
   const multipart = dados instanceof FormData;
 
