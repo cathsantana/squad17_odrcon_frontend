@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import Modal from '../Modal/Modal.jsx'
 import ListaAnexos from '../ListaAnexos/ListaAnexos.jsx'
+import TermoAcordoSecao from '../TermoAcordoSecao/TermoAcordoSecao.jsx'
 import { obterCsrf } from '../../api.js'
 import {
   formatarDataHora,
@@ -110,8 +111,9 @@ export default function ModalClienteReclamacao({ reclamacao, onFechar, onAtualiz
   const [envioOk, setEnvioOk] = useState(false)
 
   const comAcordo =
-    Boolean(reclamacao.desejaAcordo) ||
-    propostas.some((p) => Boolean(p.desejaAcordo))
+    !reclamacao.anonimo &&
+    (Boolean(reclamacao.desejaAcordo) ||
+      propostas.some((p) => Boolean(p.desejaAcordo)))
 
   const bloqueioForm =
     reclamacao.status === 'RESOLVIDA' ||
@@ -283,6 +285,14 @@ export default function ModalClienteReclamacao({ reclamacao, onFechar, onAtualiz
         <h3 className="modal-secao-titulo">Anexos</h3>
         <ListaAnexos idManifestacao={reclamacao.idManifestacao} />
       </section>
+
+      {/* ── 2.5 Termo de Acordo (PDF e assinatura) ── */}
+      <TermoAcordoSecao
+        reclamacao={reclamacao}
+        comAcordo={comAcordo}
+        onAtualizar={onAtualizar}
+        perfilUsuario="CLIENTE"
+      />
 
       {/* ── 3. Propostas de solução ── */}
       <section className="modal-secao">

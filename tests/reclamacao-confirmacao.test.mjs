@@ -54,7 +54,6 @@ test('exibe e copia somente o protocolo confirmado pela API', { timeout: 30_000 
     await pagina.locator('select').first().selectOption('3');
     await pagina.getByLabel('Reclamação', { exact: true }).fill('Manifestação de teste');
     await pagina.locator('input[name="quer_solucao"][value="false"]').check();
-    await pagina.locator('input[name="quer_acordo"][value="false"]').check();
 
     const enviar = pagina.getByRole('button', { name: 'Enviar formulário' });
     const recibo = pagina.getByRole('region', { name: 'Confirmação do registro' });
