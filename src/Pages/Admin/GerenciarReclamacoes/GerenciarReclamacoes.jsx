@@ -302,8 +302,8 @@ export default function GerenciarReclamacoes() {
                 {r.anonimo && (
                   <span className="badge badge--anonimo">Anônima</span>
                 )}
-                <span className={`badge ${r.desejaAcordo ? 'badge--com-acordo' : 'badge--sem-acordo'}`}>
-                  {r.desejaAcordo ? 'Com acordo' : 'Sem acordo'}
+                <span className={`badge ${!r.anonimo && r.desejaAcordo ? 'badge--com-acordo' : 'badge--sem-acordo'}`}>
+                  {!r.anonimo && r.desejaAcordo ? 'Com acordo' : 'Sem acordo'}
                 </span>
               </div>
             </button>

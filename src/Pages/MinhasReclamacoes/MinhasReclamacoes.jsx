@@ -289,10 +289,10 @@ export default function MinhasReclamacoes() {
                       )}
                       <span
                         className={`badge ${
-                          r.desejaAcordo ? 'badge--com-acordo' : 'badge--sem-acordo'
+                          !r.anonimo && r.desejaAcordo ? 'badge--com-acordo' : 'badge--sem-acordo'
                         }`}
                       >
-                        {r.desejaAcordo ? 'Com acordo' : 'Sem acordo'}
+                        {!r.anonimo && r.desejaAcordo ? 'Com acordo' : 'Sem acordo'}
                       </span>
                     </div>
                   </button>

@@ -201,6 +201,18 @@
   border-color: #777;
 }
 
+/* Nota informativa de anonimato */
+#root > form:has(#reclamacao-descricao) > p[role="note"] {
+  margin-top: 20px;
+  margin-bottom: 0;
+  padding: 10px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background: #f5f5f5;
+  color: #444;
+  font-size: 13px;
+}
+
 /* Botão principal de envio */
 #root > form:has(#reclamacao-descricao) button[type="submit"] {
   display: block;

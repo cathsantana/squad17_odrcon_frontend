@@ -112,7 +112,7 @@ function ReclamacaoForm() {
         formData.append('reclamacao', reclamacao);
         formData.append('hasSolucao', String(temSolucao));
         formData.append('solucao', temSolucao ? solucao : '');
-        formData.append('hasAcordo', String(querAcordo === 'true'));
+        formData.append('hasAcordo', String(!anonimo && querAcordo === 'true'));
 
         if (anonimo) {
             formData.append('idEmpresa', empresaSelecionada);
@@ -189,7 +189,10 @@ function ReclamacaoForm() {
                     name="is_anonimo"
                     value="true"
                     checked={isAnonimo === 'true'}
-                    onChange={(event) => setIsAnonimo(event.target.value)}
+                    onChange={(event) => {
+                        setIsAnonimo(event.target.value);
+                        setQuerAcordo('false');
+                    }}
                     required
                 /> Sim
             </label>
@@ -310,28 +313,36 @@ function ReclamacaoForm() {
                 </>
             )}
 
-            <span>Deseja formalizar o acordo?</span><br />
-            <label>
-                <input
-                    type="radio"
-                    name="quer_acordo"
-                    value="true"
-                    checked={querAcordo === 'true'}
-                    onChange={(event) => setQuerAcordo(event.target.value)}
-                    required
-                /> Sim
-            </label>
-            <label>
-                <input
-                    type="radio"
-                    name="quer_acordo"
-                    value="false"
-                    checked={querAcordo === 'false'}
-                    onChange={(event) => setQuerAcordo(event.target.value)}
-                    required
-                /> Não
-            </label>
-            <br />
+            {isAnonimo === 'true' ? (
+                <p role="note">
+                    Manifestações anônimas não podem gerar termo de acordo formal.
+                </p>
+            ) : (
+                <>
+                    <span>Deseja formalizar o acordo?</span><br />
+                    <label>
+                        <input
+                            type="radio"
+                            name="quer_acordo"
+                            value="true"
+                            checked={querAcordo === 'true'}
+                            onChange={(event) => setQuerAcordo(event.target.value)}
+                            required
+                        /> Sim
+                    </label>
+                    <label>
+                        <input
+                            type="radio"
+                            name="quer_acordo"
+                            value="false"
+                            checked={querAcordo === 'false'}
+                            onChange={(event) => setQuerAcordo(event.target.value)}
+                            required
+                        /> Não
+                    </label>
+                    <br />
+                </>
+            )}
 
             {erroRegistro && <p role="alert">{erroRegistro}</p>}
             <button type="submit" disabled={enviando}>
