@@ -1,31 +1,42 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import '../Login/Login.css'
+import BotaoSair from '../../Components/BotaoSair/BotaoSair.jsx'
+import ModalClienteReclamacao from '../../Components/ModalClienteReclamacao/ModalClienteReclamacao.jsx'
+import {
+  formatarDataCurta,
+  infoStatusManifestacao,
+} from '../../utils/manifestacaoStatus.js'
+import '../Admin/GerenciarReclamacoes/GerenciarReclamacoes.css'
 import './MinhasReclamacoes.css'
-import ItemReclamacao from '../../Components/ItemReclamacao/ItemReclamacao.jsx'
-import Modal from '../../Components/Modal/Modal.jsx'
 
-const STATUS = {
-  RECEBIDO: 'Recebida',
-  ABERTA: 'Aberta',
-}
-
-function formatarDataCompleta(valor) {
-  const data = new Date(valor)
-  return Number.isNaN(data.getTime()) ? '' : data.toLocaleString('pt-BR')
+const FILTROS_INICIAIS = {
+  texto: '',
+  status: '',
+  dataInicio: '',
+  dataFim: '',
+  temPropostaPendente: false,
+  temAnexo: false,
 }
 
 export default function MinhasReclamacoes() {
   const navigate = useNavigate()
   const [reclamacoes, setReclamacoes] = useState([])
-  const [selecionada, setSelecionada] = useState(null)
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
+  const [filtros, setFiltros] = useState(FILTROS_INICIAIS)
+  const [selecionadaId, setSelecionadaId] = useState(null)
+
+  const selecionada = useMemo(
+    () => reclamacoes.find((r) => r.idManifestacao === selecionadaId) ?? null,
+    [reclamacoes, selecionadaId]
+  )
 
   useEffect(() => {
     const controller = new AbortController()
 
     async function carregar() {
+      setCarregando(true)
+      setErro('')
       try {
         const resposta = await fetch('/api/reclamacao/minhas', {
           credentials: 'include',
@@ -41,7 +52,8 @@ export default function MinhasReclamacoes() {
           throw new Error('Não foi possível carregar suas reclamações.')
         }
 
-        setReclamacoes(await resposta.json())
+        const dados = await resposta.json()
+        setReclamacoes(Array.isArray(dados) ? dados : [])
       } catch (error) {
         if (controller.signal.aborted) return
         setErro(error.message || 'Não foi possível conectar ao servidor.')
@@ -54,61 +66,249 @@ export default function MinhasReclamacoes() {
     return () => controller.abort()
   }, [navigate])
 
+  const filtradas = useMemo(() => {
+    return reclamacoes.filter((r) => {
+      const texto = filtros.texto.trim().toLowerCase()
+      if (texto) {
+        const haystack = [r.protocoloUnico, r.descricaoOriginal]
+          .join(' ')
+          .toLowerCase()
+        if (!haystack.includes(texto)) return false
+      }
+
+      if (filtros.status && r.status !== filtros.status) return false
+
+      if (filtros.dataInicio) {
+        const inicio = new Date(filtros.dataInicio + 'T00:00:00')
+        if (new Date(r.criadoEm) < inicio) return false
+      }
+      if (filtros.dataFim) {
+        const fim = new Date(filtros.dataFim + 'T23:59:59')
+        if (new Date(r.criadoEm) > fim) return false
+      }
+
+      if (filtros.temPropostaPendente && !r.temPropostaPendente) return false
+      if (filtros.temAnexo && !r.temAnexo) return false
+
+      return true
+    })
+  }, [reclamacoes, filtros])
+
+  function atualizarFiltro(campo, valor) {
+    setFiltros((prev) => ({ ...prev, [campo]: valor }))
+  }
+
+  function limparFiltros() {
+    setFiltros(FILTROS_INICIAIS)
+  }
+
+  function atualizarReclamacaoLocal(idManifestacao, novosDados) {
+    setReclamacoes((prev) =>
+      prev.map((r) =>
+        r.idManifestacao === idManifestacao ? { ...r, ...novosDados } : r
+      )
+    )
+  }
+
   return (
-    <main className="login-page minhas-page">
-      <section className="minhas-card" aria-labelledby="minhas-title">
-        <h1 id="minhas-title">Minhas reclamações</h1>
+    <div className="minhas-wrapper">
+      <header className="minhas-header">
+        <div className="minhas-brand">
+          ODRCON
+          <span>Área do Cliente</span>
+        </div>
 
-        {carregando ? (
-          <p role="status">Carregando...</p>
-        ) : erro ? (
-          <p className="login-error" role="alert">{erro}</p>
-        ) : reclamacoes.length === 0 ? (
-          <p>Você ainda não fez nenhuma reclamação.</p>
-        ) : (
-          <div className="minhas-lista">
-            {reclamacoes.map((item) => (
-              <ItemReclamacao
-                key={item.idManifestacao}
-                protocolo={item.protocoloUnico}
-                descricao={item.descricaoOriginal}
-                data={item.criadoEm}
-                onClick={() => setSelecionada(item)}
+        <div className="minhas-header-acoes">
+          <Link to="/cliente" className="minhas-header-link">
+            ← Área do cliente
+          </Link>
+          <Link
+            to="/cliente/nova"
+            className="minhas-header-link minhas-header-link--primario"
+          >
+            Nova reclamação
+          </Link>
+          <BotaoSair />
+        </div>
+      </header>
+
+      <main className="minhas-conteudo">
+        <section className="gerenciar" aria-labelledby="minhas-title">
+          {/* ── BARRA LATERAL DE FILTROS ── */}
+          <aside className="gerenciar-sidebar" aria-label="Filtros">
+            <h2>Filtros</h2>
+
+            <div className="filtro-grupo">
+              <label htmlFor="minhas-filtro-texto">Pesquisar</label>
+              <input
+                id="minhas-filtro-texto"
+                type="text"
+                placeholder="Protocolo ou palavras-chave..."
+                value={filtros.texto}
+                onChange={(e) => atualizarFiltro('texto', e.target.value)}
               />
-            ))}
-          </div>
-        )}
-
-        <Link to="/cliente" className="minhas-voltar">
-          Voltar à área do cliente
-        </Link>
-      </section>
-
-      {selecionada && (
-        <Modal titulo="Reclamação" onFechar={() => setSelecionada(null)}>
-          <dl className="minhas-detalhes">
-            <div>
-              <dt>Protocolo</dt>
-              <dd>{selecionada.protocoloUnico}</dd>
             </div>
-            <div>
-              <dt>Status</dt>
-              <dd>{STATUS[selecionada.status] ?? selecionada.status}</dd>
+
+            <hr className="filtro-separador" />
+
+            <div className="filtro-grupo">
+              <label htmlFor="minhas-filtro-status">Status</label>
+              <select
+                id="minhas-filtro-status"
+                value={filtros.status}
+                onChange={(e) => atualizarFiltro('status', e.target.value)}
+              >
+                <option value="">Todos os status</option>
+                <option value="RECEBIDO">Recebido</option>
+                <option value="EM_ACORDO">Em acordo</option>
+                <option value="AGUARDANDO_ASSINATURA">Aguardando assinatura</option>
+                <option value="RESOLVIDA">Resolvida</option>
+              </select>
             </div>
-            {formatarDataCompleta(selecionada.criadoEm) && (
-              <div>
-                <dt>Enviada em</dt>
-                <dd>{formatarDataCompleta(selecionada.criadoEm)}</dd>
+
+            <hr className="filtro-separador" />
+
+            <div className="filtro-grupo">
+              <label>Período de criação</label>
+              <div className="filtro-datas">
+                <input
+                  id="minhas-filtro-data-inicio"
+                  type="date"
+                  aria-label="Data inicial"
+                  value={filtros.dataInicio}
+                  onChange={(e) => atualizarFiltro('dataInicio', e.target.value)}
+                />
+                <input
+                  id="minhas-filtro-data-fim"
+                  type="date"
+                  aria-label="Data final"
+                  value={filtros.dataFim}
+                  onChange={(e) => atualizarFiltro('dataFim', e.target.value)}
+                />
+              </div>
+            </div>
+
+            <hr className="filtro-separador" />
+
+            <div className="filtro-grupo">
+              <label>Filtros extras</label>
+              <div className="filtro-checks">
+                <label className="filtro-check-label" htmlFor="minhas-filtro-proposta">
+                  <input
+                    id="minhas-filtro-proposta"
+                    type="checkbox"
+                    checked={filtros.temPropostaPendente}
+                    onChange={(e) =>
+                      atualizarFiltro('temPropostaPendente', e.target.checked)
+                    }
+                  />
+                  Com proposta pendente
+                </label>
+                <label className="filtro-check-label" htmlFor="minhas-filtro-anexo">
+                  <input
+                    id="minhas-filtro-anexo"
+                    type="checkbox"
+                    checked={filtros.temAnexo}
+                    onChange={(e) => atualizarFiltro('temAnexo', e.target.checked)}
+                  />
+                  Com arquivo anexo
+                </label>
+              </div>
+            </div>
+
+            <hr className="filtro-separador" />
+
+            <button
+              className="filtro-limpar"
+              type="button"
+              onClick={limparFiltros}
+            >
+              Limpar filtros
+            </button>
+          </aside>
+
+          {/* ── LISTA DE RECLAMAÇÕES ── */}
+          <div className="gerenciar-lista">
+            <div className="gerenciar-topo">
+              <h1 id="minhas-title" className="gerenciar-titulo">
+                Minhas reclamações
+              </h1>
+              {!carregando && !erro && (
+                <span className="gerenciar-contador" aria-live="polite">
+                  {filtradas.length} de {reclamacoes.length} registro
+                  {reclamacoes.length !== 1 ? 's' : ''}
+                </span>
+              )}
+            </div>
+
+            {carregando && (
+              <div className="gerenciar-estado" role="status">
+                <p>Carregando reclamações...</p>
               </div>
             )}
-          </dl>
 
-          <section className="minhas-descricao">
-            <h3>Descrição</h3>
-            <p>{selecionada.descricaoOriginal}</p>
-          </section>
-        </Modal>
+            {!carregando && erro && (
+              <div className="gerenciar-estado" role="alert">
+                <p>{erro}</p>
+              </div>
+            )}
+
+            {!carregando && !erro && filtradas.length === 0 && (
+              <div className="gerenciar-estado">
+                <p>
+                  {reclamacoes.length === 0
+                    ? 'Você ainda não fez nenhuma reclamação.'
+                    : 'Nenhuma reclamação encontrada com os filtros aplicados.'}
+                </p>
+              </div>
+            )}
+
+            {!carregando &&
+              !erro &&
+              filtradas.map((r) => {
+                const { badgeClasse, badgeLabel } = infoStatusManifestacao(r.status)
+                return (
+                  <button
+                    key={r.idManifestacao}
+                    className="reclamacao-card"
+                    type="button"
+                    onClick={() => setSelecionadaId(r.idManifestacao)}
+                    aria-label={`Reclamação ${r.protocoloUnico}, status ${badgeLabel}`}
+                  >
+                    <div className="card-linha-topo">
+                      <span className="card-protocolo">{r.protocoloUnico}</span>
+                      <span className="card-data">{formatarDataCurta(r.criadoEm)}</span>
+                    </div>
+
+                    <p className="card-desc">{r.descricaoOriginal}</p>
+
+                    <div className="card-badges">
+                      <span className={`badge ${badgeClasse}`}>{badgeLabel}</span>
+                      {r.anonimo && (
+                        <span className="badge badge--anonimo">Anônima</span>
+                      )}
+                      <span
+                        className={`badge ${
+                          r.desejaAcordo ? 'badge--com-acordo' : 'badge--sem-acordo'
+                        }`}
+                      >
+                        {r.desejaAcordo ? 'Com acordo' : 'Sem acordo'}
+                      </span>
+                    </div>
+                  </button>
+                )
+              })}
+          </div>
+        </section>
+      </main>
+
+      {selecionada && (
+        <ModalClienteReclamacao
+          reclamacao={selecionada}
+          onFechar={() => setSelecionadaId(null)}
+          onAtualizar={atualizarReclamacaoLocal}
+        />
       )}
-    </main>
+    </div>
   )
 }

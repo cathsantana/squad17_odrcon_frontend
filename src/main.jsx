@@ -12,6 +12,7 @@ import Cliente from './Pages/Cliente/Cliente.jsx'
 import MinhasReclamacoes from './Pages/MinhasReclamacoes/MinhasReclamacoes.jsx'
 import Procurar from './Pages/ProcurarReclamacao/ProcurarReclamacao.jsx'
 import Propostas from './Pages/Propostas/Propostas.jsx'
+import AdminPage from './Pages/Admin/AdminPage.jsx'
 
 import AvaliacaoWHO5 from './Pages/Avaliacao/AvaliacaoWHO5.jsx'
 
@@ -44,6 +45,7 @@ const router = createBrowserRouter([
   { path: '/cadastro', element: <Cadastro /> },
   { path: '/reclamacao', element: <ReclamacaoForm /> },
   { path: '/dashboard', element: <Dashboard /> },
+  { path: '/admin', element: <AdminPage /> },
   { path: '/cliente', element: <Cliente /> },
   { path: '/cliente/minhas', element: <MinhasReclamacoes /> },
   { path: '/cliente/nova', element: <ReclamacaoForm /> },

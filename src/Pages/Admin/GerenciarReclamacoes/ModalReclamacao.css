@@ -1,0 +1,364 @@
+/* ModalReclamacao — estende o Modal base com seções de detalhes e propostas */
+
+/* Largura maior para o modal admin */
+.modal-admin.modal {
+  max-width: 760px;
+}
+
+/* ── SEÇÕES ───────────────────────────────────── */
+
+.modal-secao {
+  margin-bottom: 28px;
+}
+
+.modal-secao:last-child {
+  margin-bottom: 0;
+}
+
+.modal-secao-titulo {
+  margin: 0 0 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #444;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e8e8e8;
+}
+
+/* ── DETALHES DA RECLAMAÇÃO ──────────────────── */
+
+.detalhe-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 24px;
+}
+
+.detalhe-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.detalhe-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #777;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.detalhe-valor {
+  font-size: 14px;
+  color: #222;
+  line-height: 1.4;
+}
+
+.detalhe-valor.detalhe-mono {
+  font-family: monospace;
+  font-size: 13px;
+  letter-spacing: 0.3px;
+}
+
+.detalhe-descricao {
+  margin-top: 14px;
+  padding: 14px;
+  background: #fafafa;
+  border: 1px solid #e8e8e8;
+  border-radius: 4px;
+  font-size: 14px;
+  color: #333;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+/* Badge de status inline */
+.detalhe-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  border: 1px solid;
+}
+
+.detalhe-badge--recebido  { background: #f5f5f5; color: #555; border-color: #ccc; }
+.detalhe-badge--resolvido { background: #222;    color: #fff; border-color: #222; }
+.detalhe-badge--acordo    { background: #444;    color: #fff; border-color: #444; }
+.detalhe-badge--assinatura{ background: #f5f5f5; color: #333; border-color: #888; border-style: dashed; }
+.detalhe-badge--outro     { background: #d9d9d9; color: #444; border-color: #bbb; }
+
+/* ── HISTÓRICO DE PROPOSTAS ──────────────────── */
+
+.propostas-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.proposta-card {
+  padding: 14px 16px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background: #fafafa;
+}
+
+.proposta-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.proposta-autor {
+  font-size: 13px;
+  font-weight: 700;
+  color: #333;
+}
+
+.proposta-status {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  border: 1px solid;
+}
+
+.proposta-status--pendente        { background: #f5f5f5; color: #555; border-color: #ccc; }
+.proposta-status--aguardando      { background: #efefef; color: #555; border-color: #bbb; }
+.proposta-status--aceita          { background: #222;    color: #fff; border-color: #222; }
+.proposta-status--recusada        { background: #fff;    color: #aaa; border-color: #ccc; text-decoration: line-through; }
+
+.proposta-desc {
+  font-size: 14px;
+  color: #333;
+  line-height: 1.5;
+  margin: 0 0 10px;
+  white-space: pre-wrap;
+}
+
+.proposta-acordo {
+  font-size: 12px;
+  color: #666;
+  margin-bottom: 12px;
+}
+
+.proposta-acoes {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-aceitar,
+.btn-recusar {
+  min-height: 36px;
+  padding: 6px 16px;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.1s, border-color 0.1s;
+}
+
+.btn-aceitar {
+  background: #222;
+  color: #fff;
+  border: 1px solid #222;
+}
+
+.btn-aceitar:hover:not(:disabled) {
+  background: #000;
+  border-color: #000;
+}
+
+.btn-recusar {
+  background: #f5f5f5;
+  color: #444;
+  border: 1px solid #aaa;
+}
+
+.btn-recusar:hover:not(:disabled) {
+  background: #e8e8e8;
+  border-color: #777;
+}
+
+.btn-aceitar:disabled,
+.btn-recusar:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.btn-aceitar:focus-visible,
+.btn-recusar:focus-visible {
+  outline: 2px solid #333;
+  outline-offset: 2px;
+}
+
+.proposta-erro {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #555;
+}
+
+/* Estado vazio de propostas */
+.propostas-vazio {
+  font-size: 14px;
+  color: #777;
+  font-style: italic;
+}
+
+/* ── NOVA PROPOSTA (ADMIN) ───────────────────── */
+
+.nova-proposta-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.nova-proposta-form label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #444;
+}
+
+.nova-proposta-form textarea {
+  width: 100%;
+  min-height: 100px;
+  padding: 10px 12px;
+  border: 1px solid #aaa;
+  border-radius: 4px;
+  background: #fff;
+  color: #222;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.nova-proposta-form textarea:focus-visible {
+  outline: 2px solid #333;
+  outline-offset: 2px;
+}
+
+.nova-proposta-form textarea:disabled {
+  background: #f5f5f5;
+  cursor: not-allowed;
+}
+
+.nova-proposta-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #333;
+  cursor: pointer;
+  user-select: none;
+}
+
+.nova-proposta-check input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #222;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.btn-enviar-proposta {
+  align-self: flex-start;
+  min-height: 40px;
+  padding: 8px 20px;
+  border: 1px solid #aaa;
+  border-radius: 4px;
+  background: #f5f5f5;
+  color: #222;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-enviar-proposta:hover:not(:disabled) {
+  background: #e8e8e8;
+  border-color: #777;
+}
+
+.btn-enviar-proposta:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-enviar-proposta:focus-visible {
+  outline: 2px solid #333;
+  outline-offset: 2px;
+}
+
+.btn-resolver-direto {
+  align-self: flex-start;
+  min-height: 40px;
+  padding: 8px 20px;
+  border: 1px solid #222;
+  border-radius: 4px;
+  background: #222;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-resolver-direto:hover:not(:disabled) {
+  background: #000;
+  border-color: #000;
+}
+
+.btn-resolver-direto:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-resolver-direto:focus-visible {
+  outline: 2px solid #333;
+  outline-offset: 2px;
+}
+
+.nova-proposta-erro {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #aaa;
+  border-radius: 4px;
+  background: #f5f5f5;
+  font-size: 13px;
+  color: #333;
+}
+
+.nova-proposta-sucesso {
+  margin: 0;
+  font-size: 13px;
+  color: #333;
+  font-style: italic;
+}
+
+.aviso-resolvida {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: #777;
+  font-style: italic;
+  padding: 10px 12px;
+  background: #f5f5f5;
+  border-radius: 4px;
+  border: 1px solid #ddd;
+}
+
+@media (max-width: 600px) {
+  .detalhe-grid {
+    grid-template-columns: 1fr;
+  }
+}

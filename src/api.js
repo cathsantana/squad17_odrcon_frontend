@@ -1,4 +1,4 @@
-async function postComCsrf(url, dados) {
+export async function obterCsrf() {
   const respostaCsrf = await fetch("/api/auth/csrf", {
     credentials: "include",
     cache: "no-store",
@@ -13,14 +13,22 @@ async function postComCsrf(url, dados) {
     throw new Error("O servidor retornou um token de segurança inválido.");
   }
 
+  return { headerName, token };
+}
+
+async function postComCsrf(url, dados) {
+  const { headerName, token } = await obterCsrf();
+
+  const multipart = dados instanceof FormData;
+
   return fetch(url, {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json",
+      ...(multipart ? {} : { "Content-Type": "application/json" }),
       [headerName]: token,
     },
-    body: JSON.stringify(dados),
+    body: multipart ? dados : JSON.stringify(dados),
   });
 }
 
@@ -41,4 +49,30 @@ export async function reformularReclamacao(textoOriginal) {
   }
 
   return textoReformulado;
+}
+
+export async function registrarReclamacao(formData) {
+  const resposta = await postComCsrf("/api/reclamacao", formData);
+  const tipo = resposta.headers.get("content-type") ?? "";
+
+  if (resposta.status === 409) {
+    throw new Error("Esta reclamação já foi registrada.");
+  }
+  if (resposta.status === 401 || resposta.status === 403) {
+    throw new Error("Seu acesso ao registro foi recusado. Verifique sua sessão e tente novamente.");
+  }
+  if (resposta.status !== 201) {
+    const detalhe = tipo.startsWith("text/plain") ? (await resposta.text()).trim() : "";
+    throw new Error(detalhe || "Não foi possível registrar a manifestação. Tente novamente.");
+  }
+
+  const dados = tipo.includes("application/json") ? await resposta.json().catch(() => null) : null;
+  const mensagem = dados?.mensagem || (tipo.startsWith("text/plain") ? (await resposta.text()).trim() : "");
+
+  return {
+    mensagem: mensagem || "Manifestação registrada com sucesso.",
+    protocolo: typeof dados?.protocolo === "string" && /^[1-9][0-9]{8}$/.test(dados.protocolo)
+      ? dados.protocolo
+      : null,
+  };
 }
