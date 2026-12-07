@@ -157,7 +157,7 @@ function ReclamacaoForm() {
                     {confirmacao.protocolo ? (
                         <>
                             <p>Protocolo <strong>{confirmacao.protocolo}</strong></p>
-                            <p>Guarde este número para acompanhar sua manifestação.</p>
+                            <p>Guarde este número para acompanhar sua reclamação.</p>
                         </>
                     ) : (
                         <p>O servidor confirmou o registro, mas não retornou um protocolo válido.</p>

@@ -12,6 +12,7 @@ export default function Cliente() {
 
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
+  const [perfil, setPerfil] = useState('')
 
   useEffect(() => {
     const controller = new AbortController()
@@ -37,16 +38,13 @@ export default function Cliente() {
 
         const sessao = await resposta.json()
 
-        if (sessao.perfil === 'CLIENTE') {
+        if (['CLIENTE', 'COLABORADOR'].includes(sessao.perfil)) {
+          setPerfil(sessao.perfil)
           setCarregando(false)
           return
         }
 
-        if (
-          ['ADMIN', 'RESPONSAVEL', 'COLABORADOR'].includes(
-            sessao.perfil
-          )
-        ) {
+        if (['ADMIN', 'RESPONSAVEL'].includes(sessao.perfil)) {
           navigate('/admin', { replace: true })
           return
         }
@@ -112,7 +110,7 @@ export default function Cliente() {
             </span>
 
             <h1 id="cliente-title">
-              Área do Cliente
+              {perfil === 'COLABORADOR' ? 'Área do Colaborador' : 'Área do Cliente'}
             </h1>
 
             <p className="cliente-status">
@@ -167,6 +165,15 @@ export default function Cliente() {
                 >
                   Nova reclamação
                 </Link>
+
+                {perfil === 'COLABORADOR' && (
+                  <Link
+                    to="/colaborador/avaliacao"
+                    className="cliente-button"
+                  >
+                    Avaliação de Bem-Estar (WHO-5)
+                  </Link>
+                )}
               </nav>
             </>
           )}

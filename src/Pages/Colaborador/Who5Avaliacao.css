@@ -1,0 +1,411 @@
+/* Who5Avaliacao — tela de aplicação do questionário WHO-5 no padrão ODRCON */
+
+.who5-page {
+  width: 100%;
+  min-height: 100dvh;
+  background: #fff;
+  color: #222;
+  font-family: Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+.who5-page *,
+.who5-page *::before,
+.who5-page *::after {
+  box-sizing: border-box;
+}
+
+/* Cabeçalho institucional */
+.who5-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 32px;
+  border-bottom: 1px solid #ddd;
+  background: #fff;
+}
+
+.who5-brand {
+  font-size: 20px;
+  font-weight: 700;
+  color: #222;
+  letter-spacing: 0.5px;
+}
+
+.who5-brand span {
+  font-size: 13px;
+  font-weight: 400;
+  color: #666;
+  margin-left: 10px;
+}
+
+.who5-header-acoes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.who5-nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid #aaa;
+  border-radius: 4px;
+  background: #f5f5f5;
+  color: #222;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.who5-nav-link:hover {
+  background: #e8e8e8;
+  border-color: #777;
+}
+
+.who5-nav-link:focus-visible {
+  outline: 2px solid #333;
+  outline-offset: 2px;
+}
+
+/* Conteúdo principal */
+.who5-main {
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 32px 24px 48px;
+}
+
+.who5-card {
+  width: 100%;
+  padding: 32px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.who5-estado {
+  margin: 0;
+  color: #555;
+  font-size: 15px;
+}
+
+/* Introdução e orientação */
+.who5-intro {
+  padding-bottom: 20px;
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.who5-intro h1 {
+  margin: 0 0 10px;
+  font-size: 24px;
+  line-height: 1.3;
+  color: #222;
+}
+
+.who5-descricao {
+  margin: 0 0 16px;
+  color: #555;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.who5-orientacao {
+  padding: 12px 16px;
+  border: 1px solid #ccc;
+  border-left: 4px solid #222;
+  border-radius: 4px;
+  background: #fafafa;
+  color: #222;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Progresso */
+.who5-progresso {
+  margin-top: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #555;
+}
+
+/* Lista de questões */
+.who5-questoes {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 16px;
+}
+
+.who5-questao {
+  margin: 0;
+  padding: 20px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.who5-questao--pendente {
+  border-color: #222;
+  background: #fafafa;
+}
+
+.who5-questao-legenda {
+  padding: 0 4px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #222;
+  line-height: 1.4;
+}
+
+.who5-questao-numero {
+  color: #555;
+}
+
+.who5-tag-pendente {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 2px 8px;
+  border: 1px solid #222;
+  border-radius: 999px;
+  background: #fff;
+  color: #222;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+/* Opções da escala 0 a 5 */
+.who5-opcoes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.who5-opcao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid #aaa;
+  border-radius: 4px;
+  background: #fff;
+  color: #222;
+  font-size: 14px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.12s, border-color 0.12s, box-shadow 0.12s;
+}
+
+.who5-opcao:hover {
+  background: #f5f5f5;
+  border-color: #666;
+}
+
+.who5-opcao:has(input:focus-visible) {
+  outline: 2px solid #333;
+  outline-offset: 2px;
+}
+
+.who5-opcao--selecionada {
+  border-color: #222;
+  background: #222;
+  color: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.who5-opcao--selecionada:hover {
+  background: #111;
+  border-color: #111;
+}
+
+.who5-opcao input[type='radio'] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #222;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.who5-opcao--selecionada input[type='radio'] {
+  accent-color: #fff;
+}
+
+.who5-opcao-valor {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  border: 1px solid #ccc;
+  border-radius: 999px;
+  background: #f5f5f5;
+  color: #222;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.who5-opcao--selecionada .who5-opcao-valor {
+  border-color: #fff;
+  background: #fff;
+  color: #222;
+}
+
+.who5-opcao-rotulo {
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+/* Alertas e confirmação */
+.who5-alerta {
+  margin: 20px 0 0;
+  padding: 12px 16px;
+  border-radius: 4px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.who5-alerta--erro {
+  border: 1px solid #777;
+  border-left: 4px solid #222;
+  background: #f5f5f5;
+  color: #222;
+}
+
+.who5-confirmacao {
+  margin-top: 24px;
+  padding: 24px;
+  border: 1px solid #aaa;
+  border-left: 4px solid #222;
+  border-radius: 6px;
+  background: #fafafa;
+}
+
+.who5-confirmacao h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  color: #222;
+}
+
+.who5-confirmacao p {
+  margin: 0 0 10px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #222;
+}
+
+.who5-confirmacao-detalhe {
+  color: #555 !important;
+  font-size: 14px !important;
+}
+
+/* Botões de ação */
+.who5-acoes-rodape {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.who5-confirmacao .who5-acoes-rodape {
+  justify-content: flex-start;
+}
+
+.who5-btn-primario {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 24px;
+  border: 1px solid #222;
+  border-radius: 4px;
+  background: #222;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.who5-btn-primario:hover:not(:disabled) {
+  background: #000;
+  border-color: #000;
+}
+
+.who5-btn-primario:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.who5-btn-secundario {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid #aaa;
+  border-radius: 4px;
+  background: #f5f5f5;
+  color: #222;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.who5-btn-secundario:hover {
+  background: #e8e8e8;
+  border-color: #777;
+}
+
+.who5-btn-primario:focus-visible,
+.who5-btn-secundario:focus-visible {
+  outline: 2px solid #333;
+  outline-offset: 2px;
+}
+
+/* Responsivo */
+@media (max-width: 720px) {
+  .who5-opcoes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .who5-header {
+    padding: 14px 16px;
+  }
+
+  .who5-main {
+    padding: 20px 16px 32px;
+  }
+
+  .who5-card {
+    padding: 20px 16px;
+  }
+
+  .who5-questao {
+    padding: 16px;
+  }
+
+  .who5-opcoes {
+    grid-template-columns: 1fr;
+  }
+
+  .who5-btn-primario,
+  .who5-btn-secundario {
+    width: 100%;
+  }
+}

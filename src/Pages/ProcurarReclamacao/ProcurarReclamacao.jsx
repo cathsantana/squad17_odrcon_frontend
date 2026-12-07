@@ -14,7 +14,7 @@ import '../Admin/GerenciarReclamacoes/GerenciarReclamacoes.css'
 import '../Admin/GerenciarReclamacoes/ModalReclamacao.css'
 import './ProcurarReclamacao.css'
 
-const PERFIS_EQUIPE = ['ADMIN', 'RESPONSAVEL', 'COLABORADOR']
+const PERFIS_EQUIPE = ['ADMIN', 'RESPONSAVEL']
 
 export default function ProcurarReclamacao() {
   const location = useLocation()
@@ -101,7 +101,7 @@ export default function ProcurarReclamacao() {
   )
 
   const ehEquipe = Boolean(sessao && PERFIS_EQUIPE.includes(sessao.perfil))
-  const ehCliente = sessao?.perfil === 'CLIENTE'
+  const ehCliente = ['CLIENTE', 'COLABORADOR'].includes(sessao?.perfil)
   const podeInteragir = Boolean(sessao && resultadoVisivel?.podeInteragir)
 
   function atualizarResultadoLocal(idManifestacao, novosDados) {
@@ -187,7 +187,9 @@ export default function ProcurarReclamacao() {
           {ehCliente && (
             <>
               <Link to="/cliente" className="procurar-voltar">
-                Voltar à área do cliente
+                {sessao?.perfil === 'COLABORADOR'
+                  ? 'Voltar à área do colaborador'
+                  : 'Voltar à área do cliente'}
               </Link>
               <Link to="/cliente/minhas" className="procurar-voltar">
                 Minhas reclamações

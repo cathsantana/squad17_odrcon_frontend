@@ -61,18 +61,57 @@ export async function registrarReclamacao(formData) {
   if (resposta.status === 401 || resposta.status === 403) {
     throw new Error("Seu acesso ao registro foi recusado. Verifique sua sessão e tente novamente.");
   }
+  if (resposta.status === 413) {
+    throw new Error("O arquivo anexado excede o tamanho máximo permitido (10 MB).");
+  }
+  if (resposta.status === 415) {
+    throw new Error("Tipo de arquivo não permitido. Envie um arquivo com extensão válida (pdf, doc, docx, txt, png, jpg, jpeg, webp, mp3, wav ou mp4).");
+  }
   if (resposta.status !== 201) {
-    const detalhe = tipo.startsWith("text/plain") ? (await resposta.text()).trim() : "";
-    throw new Error(detalhe || "Não foi possível registrar a manifestação. Tente novamente.");
+    let detalhe = "";
+    if (tipo.includes("application/json")) {
+      const erroJson = await resposta.json().catch(() => null);
+      detalhe = (erroJson?.mensagem || erroJson?.erro || erroJson?.message || "").trim();
+    } else if (tipo.startsWith("text/plain")) {
+      detalhe = (await resposta.text()).trim();
+    }
+    throw new Error(detalhe || "Não foi possível registrar a reclamação. Tente novamente.");
   }
 
   const dados = tipo.includes("application/json") ? await resposta.json().catch(() => null) : null;
   const mensagem = dados?.mensagem || (tipo.startsWith("text/plain") ? (await resposta.text()).trim() : "");
 
   return {
-    mensagem: mensagem || "Manifestação registrada com sucesso.",
+    mensagem: mensagem || "Reclamação registrada com sucesso.",
     protocolo: typeof dados?.protocolo === "string" && /^[1-9][0-9]{8}$/.test(dados.protocolo)
       ? dados.protocolo
       : null,
+  };
+}
+
+export async function enviarAvaliacaoWho5(respostas) {
+  const resposta = await postComCsrf("/api/who5/avaliacoes", {
+    avaliacao: {
+      respostas,
+      preenchidaEm: new Date().toISOString(),
+    },
+  });
+  const dados = await resposta.json().catch(() => null);
+
+  if (resposta.status === 401) {
+    throw new Error(dados?.erros?.[0] || "Sua sessão expirou. Faça login novamente.");
+  }
+  if (resposta.status === 403) {
+    throw new Error(dados?.erros?.[0] || "Sua conta não tem permissão para enviar esta avaliação.");
+  }
+  if (resposta.status === 400) {
+    throw new Error(dados?.erros?.[0] || "Confira se todas as 5 afirmações foram respondidas.");
+  }
+  if (resposta.status !== 201) {
+    throw new Error(dados?.erros?.[0] || "Não foi possível registrar a avaliação. Tente novamente.");
+  }
+
+  return {
+    mensagem: dados?.mensagem || "Avaliação registrada com sucesso.",
   };
 }

@@ -59,12 +59,12 @@ test('exibe e copia somente o protocolo confirmado pela API', { timeout: 30_000 
     const enviar = pagina.getByRole('button', { name: 'Enviar formulário' });
     const recibo = pagina.getByRole('region', { name: 'Confirmação do registro' });
     await enviar.click();
-    await pagina.getByText('Não foi possível registrar a manifestação. Tente novamente.').waitFor();
+    await pagina.getByText('Não foi possível registrar a reclamação. Tente novamente.').waitFor();
     assert.equal(await recibo.count(), 0);
 
     await enviar.click();
     await recibo.getByText(protocolo, { exact: true }).waitFor();
-    await recibo.getByText('Guarde este número para acompanhar sua manifestação.').waitFor();
+    await recibo.getByText('Guarde este número para acompanhar sua reclamação.').waitFor();
     await recibo.getByRole('button', { name: 'Copiar protocolo' }).click();
     await recibo.getByText('Protocolo copiado.').waitFor();
     assert.equal(await pagina.evaluate(() => window.protocoloCopiadoNoTeste), protocolo);
