@@ -1,13 +1,21 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { registrarReclamacao } from '../../api.js';
+import { reformularReclamacao, registrarReclamacao } from '../../api.js';
 import './ReclamacaoForm.css';
+
+const LIMITE_TEXTO_IA = 5000;
 
 function ReclamacaoForm() {
     const navigate = useNavigate();
     const location = useLocation();
     const [isAnonimo, setIsAnonimo] = useState('');
     const [reclamacao, setReclamacao] = useState('');
+    const [resultadoIA, setResultadoIA] = useState(null);
+    const [gerandoSugestao, setGerandoSugestao] = useState(false);
+    const [usarSugestao, setUsarSugestao] = useState(false);
+    const revisao = resultadoIA?.original === reclamacao ? resultadoIA : null;
+    const sugestao = revisao?.textoReformulado;
+    const excedeuLimiteIA = reclamacao.length > LIMITE_TEXTO_IA;
     const [querSolucao, setQuerSolucao] = useState('');
     const [solucao, setSolucao] = useState('');
     const [querAcordo, setQuerAcordo] = useState('');
@@ -100,6 +108,29 @@ function ReclamacaoForm() {
         navigate(rotaFallback);
     };
 
+    const gerarSugestao = async () => {
+        if (gerandoSugestao || !reclamacao.trim() || excedeuLimiteIA) return;
+
+        const original = reclamacao;
+        setResultadoIA(null);
+        setUsarSugestao(false);
+        setGerandoSugestao(true);
+
+        try {
+            const textoReformulado = await reformularReclamacao(original);
+            setResultadoIA({ original, textoReformulado });
+        } catch (error) {
+            setResultadoIA({
+                original,
+                erro: error instanceof TypeError
+                    ? 'Não foi possível conectar ao servidor para gerar a sugestão.'
+                    : error.message,
+            });
+        } finally {
+            setGerandoSugestao(false);
+        }
+    };
+
     const handleSubmit = async (event) => {
         event.preventDefault();
         if (enviando) return;
@@ -109,7 +140,7 @@ function ReclamacaoForm() {
         const formData = new FormData();
 
         formData.append('isAnonimo', String(anonimo));
-        formData.append('reclamacao', reclamacao);
+        formData.append('reclamacao', usarSugestao && sugestao ? sugestao : reclamacao);
         formData.append('hasSolucao', String(temSolucao));
         formData.append('solucao', temSolucao ? solucao : '');
         formData.append('hasAcordo', String(!anonimo && querAcordo === 'true'));
@@ -266,9 +297,48 @@ function ReclamacaoForm() {
             <textarea
                 id="reclamacao-descricao"
                 value={reclamacao}
-                onChange={(event) => setReclamacao(event.target.value)}
+                onChange={(event) => {
+                    setReclamacao(event.target.value);
+                    setResultadoIA(null);
+                    setUsarSugestao(false);
+                }}
                 required
             /><br />
+
+            <fieldset className="reclamacao-ia" disabled={enviando}>
+                <legend>Reformulação por IA (opcional)</legend>
+                <p>Ao pedir uma sugestão, o relato é processado pelo Gemini. Evite incluir dados pessoais desnecessários.</p>
+                <button
+                    type="button"
+                    onClick={gerarSugestao}
+                    disabled={gerandoSugestao || !reclamacao.trim() || excedeuLimiteIA}
+                >
+                    Sugerir reformulação
+                </button>
+                {excedeuLimiteIA && <p>A reformulação aceita até 5.000 caracteres.</p>}
+                {revisao?.erro && (
+                    <p role="alert">{revisao.erro} Você pode enviar o relato original.</p>
+                )}
+                {sugestao && (
+                    <>
+                        <p>Confira datas, valores, protocolos e pedidos antes de usar a sugestão.</p>
+                        <label htmlFor="reclamacao-sugestao">Sugestão da IA</label>
+                        <textarea id="reclamacao-sugestao" value={sugestao} readOnly />
+                        <div className="reclamacao-ia-acoes">
+                            <button type="button" onClick={() => setUsarSugestao(true)} disabled={usarSugestao}>
+                                Usar sugestão no envio
+                            </button>
+                            <button type="button" onClick={() => setUsarSugestao(false)} disabled={!usarSugestao}>
+                                Manter original
+                            </button>
+                        </div>
+                    </>
+                )}
+                <p className="reclamacao-ia-status" role="status">
+                    {gerandoSugestao && 'Reformulando…'}
+                    {sugestao && (usarSugestao ? 'Sugestão selecionada para envio.' : 'Original selecionado para envio.')}
+                </p>
+            </fieldset>
 
             <label htmlFor="reclamacao-arquivo">Suba um arquivo</label><br />
             <input
