@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { registrarReclamacao } from '../../api.js';
 import './ReclamacaoForm.css';
@@ -23,6 +23,11 @@ function ReclamacaoForm() {
     const [erroRegistro, setErroRegistro] = useState('');
     const [confirmacao, setConfirmacao] = useState(null);
     const [feedbackCopia, setFeedbackCopia] = useState('');
+    const tituloConfirmacao = useRef(null);
+
+    useEffect(() => {
+        if (confirmacao) tituloConfirmacao.current?.focus();
+    }, [confirmacao]);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -151,24 +156,45 @@ function ReclamacaoForm() {
 
     if (confirmacao) {
         return (
-            <section aria-label="Confirmação do registro">
-                <div role="status">
-                    <p>{confirmacao.mensagem}</p>
-                    {confirmacao.protocolo ? (
-                        <>
-                            <p>Protocolo <strong>{confirmacao.protocolo}</strong></p>
-                            <p>Guarde este número para acompanhar sua manifestação.</p>
-                        </>
-                    ) : (
-                        <p>O servidor confirmou o registro, mas não retornou um protocolo válido.</p>
-                    )}
-                </div>
-                {confirmacao.protocolo && (
-                    <button type="button" onClick={copiarProtocolo}>Copiar protocolo</button>
-                )}
-                <p role="status">{feedbackCopia}</p>
-                <button type="button" onClick={handleVoltar}>Voltar</button>
-            </section>
+            <main className="reclamacao-confirmacao-page">
+                <section className="reclamacao-confirmacao" aria-label="Confirmação do registro">
+                    <h1
+                        ref={tituloConfirmacao}
+                        tabIndex={-1}
+                        aria-describedby="reclamacao-confirmacao-detalhes"
+                    >
+                        {confirmacao.mensagem}
+                    </h1>
+                    <div id="reclamacao-confirmacao-detalhes">
+                        {confirmacao.protocolo ? (
+                            <>
+                                <div className="reclamacao-protocolo">
+                                    <span>Protocolo</span>
+                                    <strong>{confirmacao.protocolo}</strong>
+                                </div>
+                                <p>Guarde este número para acompanhar sua manifestação.</p>
+                            </>
+                        ) : (
+                            <p>O servidor confirmou o registro, mas não retornou um protocolo válido.</p>
+                        )}
+                    </div>
+                    <div className="reclamacao-confirmacao-acoes">
+                        {confirmacao.protocolo && (
+                            <button
+                                type="button"
+                                className="reclamacao-btn-copiar"
+                                onClick={copiarProtocolo}
+                            >
+                                Copiar protocolo
+                            </button>
+                        )}
+                        <button type="button" className="reclamacao-confirmacao-voltar" onClick={handleVoltar}>
+                            Voltar
+                        </button>
+                    </div>
+                    <p className="reclamacao-copia-feedback" role="status">{feedbackCopia}</p>
+                </section>
+            </main>
         );
     }
 
