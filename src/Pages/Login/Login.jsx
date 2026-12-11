@@ -129,9 +129,13 @@ export default function Login() {
 
       const sessao = await respostaSessao.json()
 
-      if (['CLIENTE', 'COLABORADOR'].includes(sessao.perfil)) {
+      if (sessao.perfil === 'COLABORADOR') {
+        navigate('/colaborador', { replace: true })
+      } else if (sessao.perfil === 'CLIENTE') {
         navigate('/cliente', { replace: true })
-      } else if (['ADMIN', 'RESPONSAVEL'].includes(sessao.perfil)) {
+      } else if (
+        ['ADMIN', 'RESPONSAVEL'].includes(sessao.perfil)
+      ) {
         navigate('/admin', { replace: true })
       } else {
         throw new Error('Seu perfil não possui um acesso configurado.')
