@@ -1,13 +1,21 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { registrarReclamacao } from '../../api.js';
+import { reformularReclamacao, registrarReclamacao } from '../../api.js';
 import './ReclamacaoForm.css';
+
+const LIMITE_TEXTO_IA = 5000;
 
 function ReclamacaoForm() {
     const navigate = useNavigate();
     const location = useLocation();
     const [isAnonimo, setIsAnonimo] = useState('');
     const [reclamacao, setReclamacao] = useState('');
+    const [resultadoIA, setResultadoIA] = useState(null);
+    const [gerandoSugestao, setGerandoSugestao] = useState(false);
+    const [usarSugestao, setUsarSugestao] = useState(false);
+    const revisao = resultadoIA?.original === reclamacao ? resultadoIA : null;
+    const sugestao = revisao?.textoReformulado;
+    const excedeuLimiteIA = reclamacao.length > LIMITE_TEXTO_IA;
     const [querSolucao, setQuerSolucao] = useState('');
     const [solucao, setSolucao] = useState('');
     const [querAcordo, setQuerAcordo] = useState('');
@@ -23,6 +31,11 @@ function ReclamacaoForm() {
     const [erroRegistro, setErroRegistro] = useState('');
     const [confirmacao, setConfirmacao] = useState(null);
     const [feedbackCopia, setFeedbackCopia] = useState('');
+    const tituloConfirmacao = useRef(null);
+
+    useEffect(() => {
+        if (confirmacao) tituloConfirmacao.current?.focus();
+    }, [confirmacao]);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -100,6 +113,29 @@ function ReclamacaoForm() {
         navigate(rotaFallback);
     };
 
+    const gerarSugestao = async () => {
+        if (gerandoSugestao || !reclamacao.trim() || excedeuLimiteIA) return;
+
+        const original = reclamacao;
+        setResultadoIA(null);
+        setUsarSugestao(false);
+        setGerandoSugestao(true);
+
+        try {
+            const textoReformulado = await reformularReclamacao(original);
+            setResultadoIA({ original, textoReformulado });
+        } catch (error) {
+            setResultadoIA({
+                original,
+                erro: error instanceof TypeError
+                    ? 'Não foi possível conectar ao servidor para gerar a sugestão.'
+                    : error.message,
+            });
+        } finally {
+            setGerandoSugestao(false);
+        }
+    };
+
     const handleSubmit = async (event) => {
         event.preventDefault();
         if (enviando) return;
@@ -109,10 +145,10 @@ function ReclamacaoForm() {
         const formData = new FormData();
 
         formData.append('isAnonimo', String(anonimo));
-        formData.append('reclamacao', reclamacao);
+        formData.append('reclamacao', usarSugestao && sugestao ? sugestao : reclamacao);
         formData.append('hasSolucao', String(temSolucao));
         formData.append('solucao', temSolucao ? solucao : '');
-        formData.append('hasAcordo', String(querAcordo === 'true'));
+        formData.append('hasAcordo', String(!anonimo && querAcordo === 'true'));
 
         if (anonimo) {
             formData.append('idEmpresa', empresaSelecionada);
@@ -151,24 +187,45 @@ function ReclamacaoForm() {
 
     if (confirmacao) {
         return (
-            <section aria-label="Confirmação do registro">
-                <div role="status">
-                    <p>{confirmacao.mensagem}</p>
-                    {confirmacao.protocolo ? (
-                        <>
-                            <p>Protocolo <strong>{confirmacao.protocolo}</strong></p>
-                            <p>Guarde este número para acompanhar sua manifestação.</p>
-                        </>
-                    ) : (
-                        <p>O servidor confirmou o registro, mas não retornou um protocolo válido.</p>
-                    )}
-                </div>
-                {confirmacao.protocolo && (
-                    <button type="button" onClick={copiarProtocolo}>Copiar protocolo</button>
-                )}
-                <p role="status">{feedbackCopia}</p>
-                <button type="button" onClick={handleVoltar}>Voltar</button>
-            </section>
+            <main className="reclamacao-confirmacao-page">
+                <section className="reclamacao-confirmacao" aria-label="Confirmação do registro">
+                    <h1
+                        ref={tituloConfirmacao}
+                        tabIndex={-1}
+                        aria-describedby="reclamacao-confirmacao-detalhes"
+                    >
+                        {confirmacao.mensagem}
+                    </h1>
+                    <div id="reclamacao-confirmacao-detalhes">
+                        {confirmacao.protocolo ? (
+                            <>
+                                <div className="reclamacao-protocolo">
+                                    <span>Protocolo</span>
+                                    <strong>{confirmacao.protocolo}</strong>
+                                </div>
+                                <p>Guarde este número para acompanhar sua manifestação.</p>
+                            </>
+                        ) : (
+                            <p>O servidor confirmou o registro, mas não retornou um protocolo válido.</p>
+                        )}
+                    </div>
+                    <div className="reclamacao-confirmacao-acoes">
+                        {confirmacao.protocolo && (
+                            <button
+                                type="button"
+                                className="reclamacao-btn-copiar"
+                                onClick={copiarProtocolo}
+                            >
+                                Copiar protocolo
+                            </button>
+                        )}
+                        <button type="button" className="reclamacao-confirmacao-voltar" onClick={handleVoltar}>
+                            Voltar
+                        </button>
+                    </div>
+                    <p className="reclamacao-copia-feedback" role="status">{feedbackCopia}</p>
+                </section>
+            </main>
         );
     }
 
@@ -189,7 +246,10 @@ function ReclamacaoForm() {
                     name="is_anonimo"
                     value="true"
                     checked={isAnonimo === 'true'}
-                    onChange={(event) => setIsAnonimo(event.target.value)}
+                    onChange={(event) => {
+                        setIsAnonimo(event.target.value);
+                        setQuerAcordo('false');
+                    }}
                     required
                 /> Sim
             </label>
@@ -263,9 +323,48 @@ function ReclamacaoForm() {
             <textarea
                 id="reclamacao-descricao"
                 value={reclamacao}
-                onChange={(event) => setReclamacao(event.target.value)}
+                onChange={(event) => {
+                    setReclamacao(event.target.value);
+                    setResultadoIA(null);
+                    setUsarSugestao(false);
+                }}
                 required
             /><br />
+
+            <fieldset className="reclamacao-ia" disabled={enviando}>
+                <legend>Reformulação por IA (opcional)</legend>
+                <p>Ao pedir uma sugestão, o relato é processado pelo Gemini. Evite incluir dados pessoais desnecessários.</p>
+                <button
+                    type="button"
+                    onClick={gerarSugestao}
+                    disabled={gerandoSugestao || !reclamacao.trim() || excedeuLimiteIA}
+                >
+                    Sugerir reformulação
+                </button>
+                {excedeuLimiteIA && <p>A reformulação aceita até 5.000 caracteres.</p>}
+                {revisao?.erro && (
+                    <p role="alert">{revisao.erro} Você pode enviar o relato original.</p>
+                )}
+                {sugestao && (
+                    <>
+                        <p>Confira datas, valores, protocolos e pedidos antes de usar a sugestão.</p>
+                        <label htmlFor="reclamacao-sugestao">Sugestão da IA</label>
+                        <textarea id="reclamacao-sugestao" value={sugestao} readOnly />
+                        <div className="reclamacao-ia-acoes">
+                            <button type="button" onClick={() => setUsarSugestao(true)} disabled={usarSugestao}>
+                                Usar sugestão no envio
+                            </button>
+                            <button type="button" onClick={() => setUsarSugestao(false)} disabled={!usarSugestao}>
+                                Manter original
+                            </button>
+                        </div>
+                    </>
+                )}
+                <p className="reclamacao-ia-status" role="status">
+                    {gerandoSugestao && 'Reformulando…'}
+                    {sugestao && (usarSugestao ? 'Sugestão selecionada para envio.' : 'Original selecionado para envio.')}
+                </p>
+            </fieldset>
 
             <label htmlFor="reclamacao-arquivo">Suba um arquivo</label><br />
             <input
@@ -310,28 +409,36 @@ function ReclamacaoForm() {
                 </>
             )}
 
-            <span>Deseja formalizar o acordo?</span><br />
-            <label>
-                <input
-                    type="radio"
-                    name="quer_acordo"
-                    value="true"
-                    checked={querAcordo === 'true'}
-                    onChange={(event) => setQuerAcordo(event.target.value)}
-                    required
-                /> Sim
-            </label>
-            <label>
-                <input
-                    type="radio"
-                    name="quer_acordo"
-                    value="false"
-                    checked={querAcordo === 'false'}
-                    onChange={(event) => setQuerAcordo(event.target.value)}
-                    required
-                /> Não
-            </label>
-            <br />
+            {isAnonimo === 'true' ? (
+                <p role="note">
+                    Manifestações anônimas não podem gerar termo de acordo formal.
+                </p>
+            ) : (
+                <>
+                    <span>Deseja formalizar o acordo?</span><br />
+                    <label>
+                        <input
+                            type="radio"
+                            name="quer_acordo"
+                            value="true"
+                            checked={querAcordo === 'true'}
+                            onChange={(event) => setQuerAcordo(event.target.value)}
+                            required
+                        /> Sim
+                    </label>
+                    <label>
+                        <input
+                            type="radio"
+                            name="quer_acordo"
+                            value="false"
+                            checked={querAcordo === 'false'}
+                            onChange={(event) => setQuerAcordo(event.target.value)}
+                            required
+                        /> Não
+                    </label>
+                    <br />
+                </>
+            )}
 
             {erroRegistro && <p role="alert">{erroRegistro}</p>}
             <button type="submit" disabled={enviando}>

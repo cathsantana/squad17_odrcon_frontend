@@ -5,7 +5,7 @@ import Dashboard from '../Dashboard/Dashboard.jsx'
 import GerenciarReclamacoes from './GerenciarReclamacoes/GerenciarReclamacoes.jsx'
 import './AdminPage.css'
 
-const PERFIS_EQUIPE = ['ADMIN', 'RESPONSAVEL', 'COLABORADOR']
+const PERFIS_EQUIPE = ['ADMIN', 'RESPONSAVEL']
 
 export default function AdminPage() {
   const navigate = useNavigate()

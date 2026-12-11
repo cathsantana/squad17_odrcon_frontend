@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import Modal from '../../../Components/Modal/Modal.jsx'
 import ListaAnexos from '../../../Components/ListaAnexos/ListaAnexos.jsx'
+import TermoAcordoSecao from '../../../Components/TermoAcordoSecao/TermoAcordoSecao.jsx'
 import { obterCsrf } from '../../../api.js'
 import {
   formatarDataHora,
@@ -109,9 +110,11 @@ export default function ModalReclamacao({ reclamacao, onFechar, onAtualizar }) {
   const [envioOk, setEnvioOk] = useState(false)
 
   // Modalidade: COM ACORDO (negociação) vs SEM ACORDO (tratativa direta)
+  // Reclamações anônimas nunca formalizam termo de acordo.
   const comAcordo =
-    Boolean(reclamacao.desejaAcordo) ||
-    propostas.some((p) => Boolean(p.desejaAcordo))
+    !reclamacao.anonimo &&
+    (Boolean(reclamacao.desejaAcordo) ||
+      propostas.some((p) => Boolean(p.desejaAcordo)))
 
   // Bloquear formulário: reclamação já resolvida/aguardando assinatura OU já existe proposta aceita no modo acordo
   const bloqueioForm =
@@ -292,6 +295,14 @@ export default function ModalReclamacao({ reclamacao, onFechar, onAtualizar }) {
         <h3 className="modal-secao-titulo">Anexos</h3>
         <ListaAnexos idManifestacao={reclamacao.idManifestacao} />
       </section>
+
+      {/* ── 2.5 Termo de Acordo (PDF e assinatura) ── */}
+      <TermoAcordoSecao
+        reclamacao={reclamacao}
+        comAcordo={comAcordo}
+        onAtualizar={onAtualizar}
+        perfilUsuario="EQUIPE"
+      />
 
       {/* ── 3. Histórico de propostas ou Ideias / Sugestões ── */}
       <section className="modal-secao">
