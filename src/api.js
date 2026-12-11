@@ -76,3 +76,30 @@ export async function registrarReclamacao(formData) {
       : null,
   };
 }
+
+export async function enviarAvaliacaoWho5(respostas) {
+  const resposta = await postComCsrf("/api/who5/avaliacoes", {
+    avaliacao: {
+      respostas,
+      preenchidaEm: new Date().toISOString(),
+    },
+  });
+  const dados = await resposta.json().catch(() => null);
+
+  if (resposta.status === 401) {
+    throw new Error(dados?.erros?.[0] || "Sua sessão expirou. Faça login novamente.");
+  }
+  if (resposta.status === 403) {
+    throw new Error(dados?.erros?.[0] || "Sua conta não tem permissão para enviar esta avaliação.");
+  }
+  if (resposta.status === 400) {
+    throw new Error(dados?.erros?.[0] || "Confira se todas as 5 afirmações foram respondidas.");
+  }
+  if (resposta.status !== 201) {
+    throw new Error(dados?.erros?.[0] || "Não foi possível registrar a avaliação. Tente novamente.");
+  }
+
+  return {
+    mensagem: dados?.mensagem || "Avaliação registrada com sucesso.",
+  };
+}
