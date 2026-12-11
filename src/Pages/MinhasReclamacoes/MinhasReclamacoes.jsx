@@ -21,6 +21,7 @@ const FILTROS_INICIAIS = {
 export default function MinhasReclamacoes() {
   const navigate = useNavigate()
   const [reclamacoes, setReclamacoes] = useState([])
+  const [perfil, setPerfil] = useState('')
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
   const [filtros, setFiltros] = useState(FILTROS_INICIAIS)
@@ -38,16 +39,29 @@ export default function MinhasReclamacoes() {
       setCarregando(true)
       setErro('')
       try {
-        const resposta = await fetch('/api/reclamacao/minhas', {
-          credentials: 'include',
-          cache: 'no-store',
-          signal: controller.signal,
-        })
+        const [respostaSessao, resposta] = await Promise.all([
+          fetch('/api/auth/me', {
+            credentials: 'include',
+            cache: 'no-store',
+            signal: controller.signal,
+          }),
+          fetch('/api/reclamacao/minhas', {
+            credentials: 'include',
+            cache: 'no-store',
+            signal: controller.signal,
+          }),
+        ])
 
-        if (resposta.status === 401) {
+        if (respostaSessao.status === 401 || resposta.status === 401) {
           navigate('/login', { replace: true })
           return
         }
+
+        if (respostaSessao.ok) {
+          const sessao = await respostaSessao.json().catch(() => null)
+          setPerfil(sessao?.perfil ?? '')
+        }
+
         if (!resposta.ok) {
           throw new Error('Não foi possível carregar suas reclamações.')
         }
@@ -115,12 +129,16 @@ export default function MinhasReclamacoes() {
       <header className="minhas-header">
         <div className="minhas-brand">
           ODRCON
-          <span>Área do Cliente</span>
+          <span>
+            {perfil === 'COLABORADOR' ? 'Área do Colaborador' : 'Área do Cliente'}
+          </span>
         </div>
 
         <div className="minhas-header-acoes">
           <Link to="/cliente" className="minhas-header-link">
-            ← Área do cliente
+            {perfil === 'COLABORADOR'
+              ? '← Área do colaborador'
+              : '← Área do cliente'}
           </Link>
           <Link
             to="/cliente/nova"

@@ -13,6 +13,7 @@ import MinhasReclamacoes from './Pages/MinhasReclamacoes/MinhasReclamacoes.jsx'
 import Procurar from './Pages/ProcurarReclamacao/ProcurarReclamacao.jsx'
 import Propostas from './Pages/Propostas/Propostas.jsx'
 import AdminPage from './Pages/Admin/AdminPage.jsx'
+import Who5Avaliacao from './Pages/Colaborador/Who5Avaliacao.jsx'
 
 const router = createBrowserRouter([
   { path: '/', element: <App /> },
@@ -24,6 +25,7 @@ const router = createBrowserRouter([
   { path: '/cliente', element: <Cliente /> },
   { path: '/cliente/minhas', element: <MinhasReclamacoes /> },
   { path: '/cliente/nova', element: <ReclamacaoForm /> },
+  { path: '/colaborador/avaliacao', element: <Who5Avaliacao /> },
   { path: '/procurar', element: <Procurar /> },
   {path: '/manifestacoes/:idManifestacao/propostas',element: <Propostas />,},
 ])
